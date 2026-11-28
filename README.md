@@ -187,6 +187,12 @@ This adapter is a private project and is not affiliated with Bosch Thermotechnik
 
 ## Changelog
 
+### **WORK IN PROGRESS**
+
+- (septa-cr) Plant diagram: the radiator card now shows the flow target and the room target, the labels of the heating circuit flow (T0) and the heat pump return (TC0) are clearer, and the system pressure is shown in the heading of the indoor unit
+- (septa-cr) The settings tab "Plant diagram" now says that a change of the appearance can take up to one polling interval to show
+- (septa-cr) Clearer names: the evaporator temperature TL2 is named neutrally, and the pump flows carry their codes PC0 and PC1
+
 ### 0.2.0 (2026-11-28)
 
 - (septa-cr) New experimental plant diagram: in the new tab "Plant diagram" of the settings you can switch on the data point `calculated.schema` (off by default). A page for the web adapter draws the plant diagram with the operating state (heating, hot water, defrosting) and the current values; the appearance can be light, dark or automatic, and a button opens the page. It is drawn for a heat pump WLW186i/176i with indoor unit TP70
