@@ -336,6 +336,17 @@
                     "lg": 4,
                     "xl": 4
                 },
+                "schemaAnimation": {
+                    "type": "checkbox",
+                    "label": "Animate the flow direction",
+                    "disabled": "!data.schemaEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
                 "_schemaHint": {
                     "type": "staticText",
                     "text": "After you change the appearance, it can take up to one polling interval until the page switches. If the page does not change, reload it with Ctrl+F5 or open it in a private window.",

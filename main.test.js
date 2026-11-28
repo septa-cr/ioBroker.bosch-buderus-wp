@@ -608,6 +608,7 @@ describe('Anlagenschema', () => {
 			expect(h.SCHEMA_VALUES.flowSetpoint).to.equal('heatSources.currentSupplySetpoint');
 			expect(h.SCHEMA_VALUES.roomSetpoint).to.equal('heatingCircuits.hc1.currentRoomSetpoint');
 			expect(h.SCHEMA_VALUES.systemPressure).to.equal('heatSources.systemPressure');
+			expect(h.SCHEMA_VALUES.ta4).to.equal('signals.SRC.CUHP.HP1.DripPanTemp');
 			const latest = new Map([
 				[h.SCHEMA_VALUES.flowSetpoint, 47],
 				[h.SCHEMA_VALUES.roomSetpoint, 21.5],
@@ -630,6 +631,9 @@ describe('Anlagenschema', () => {
 			expect(h.buildSchemaData(new Map(), 'auto').theme).to.equal('auto');
 			expect(h.buildSchemaData(new Map(), 'violett').theme).to.equal('auto');
 			expect(h.buildSchemaData(new Map()).theme).to.equal('auto');
+			expect(h.buildSchemaData(new Map()).animation).to.equal(true);
+			expect(h.buildSchemaData(new Map(), 'auto', false).animation).to.equal(false);
+			expect(h.buildSchemaData(new Map(), 'auto', true).animation).to.equal(true);
 		});
 
 		it('bildet die Adresse der Seite aus dem Web-Adapter und der IP-Adresse des Rechners', () => {
@@ -872,6 +876,8 @@ describe('Dateien des Adapters', () => {
 		expect(theme.type).to.equal('select');
 		expect(theme.options.map(o => o.value)).to.deep.equal(['auto', 'light', 'dark']);
 		expect(config.items._schemaTab.items._schemaHint.type).to.equal('staticText');
+		expect(ioPackage.native.schemaAnimation).to.equal(true);
+		expect(config.items._schemaTab.items.schemaAnimation.type).to.equal('checkbox');
 	});
 
 	it('die Seite des Anlagenschemas liegt im Ordner www und es gibt keinen Link mit Platzhalter für die Adresse', () => {

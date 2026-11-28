@@ -39,6 +39,7 @@ const SCHEMA_STATUS_ID = 'heatSources.hs1.refrigerant.status';
 const SCHEMA_VALUES = {
 	t1: 'system.sensors.temperatures.outdoor_t1',
 	tl2: 'heatSources.sensors.evaporatorTemp_tl2',
+	ta4: 'signals.SRC.CUHP.HP1.DripPanTemp',
 	tr5: 'heatSources.hs1.refrigerant.suctionGasTemp',
 	pl1: 'heatSources.hs1.refrigerant.lowPressureTemp',
 	tr6: 'heatSources.hs1.refrigerant.hotGasTemp',
@@ -451,9 +452,10 @@ function deriveMode(status) {
  *
  * @param {Map<string, string | number | boolean | null>} latest - Latest values per data point ID
  * @param {string} [theme] - Appearance of the page: auto, light or dark (anything else counts as auto)
- * @returns {{ v: number, theme: string, mode: string, status: string | null, values: Record<string, string | number | boolean | null> }} Data of the diagram
+ * @param {boolean} [animation] - Moving flow marks on the pipes (on unless explicitly false)
+ * @returns {{ v: number, theme: string, animation: boolean, mode: string, status: string | null, values: Record<string, string | number | boolean | null> }} Data of the diagram
  */
-function buildSchemaData(latest, theme) {
+function buildSchemaData(latest, theme, animation) {
 	/** @type {Record<string, string | number | boolean | null>} */
 	const values = {};
 	for (const [key, id] of Object.entries(SCHEMA_VALUES)) {
@@ -463,6 +465,7 @@ function buildSchemaData(latest, theme) {
 	return {
 		v: 1,
 		theme: theme === 'light' || theme === 'dark' ? theme : 'auto',
+		animation: animation !== false,
 		mode: deriveMode(status),
 		status: typeof status === 'string' ? status : null,
 		values,
@@ -594,6 +597,7 @@ class BoschBuderusWp extends utils.Adapter {
 		/** Is the plant diagram switched on in the settings? */
 		this.schemaEnabled = false;
 		this.schemaTheme = 'auto';
+		this.schemaAnimation = true;
 		/** Latest values for the plant diagram per data point ID (only filled if the diagram is switched on) */
 		/** @type {Map<string, string | number | boolean | null>} */
 		this.latest = new Map();
@@ -1076,7 +1080,7 @@ class BoschBuderusWp extends utils.Adapter {
 		await this.setValue(
 			'calculated.schema',
 			names.calculated.schema,
-			JSON.stringify(buildSchemaData(this.latest, this.schemaTheme)),
+			JSON.stringify(buildSchemaData(this.latest, this.schemaTheme, this.schemaAnimation)),
 			'string',
 			'json',
 		);
@@ -1648,6 +1652,7 @@ class BoschBuderusWp extends utils.Adapter {
 			this.config.schemaTheme === 'light' || this.config.schemaTheme === 'dark'
 				? this.config.schemaTheme
 				: 'auto';
+		this.schemaAnimation = this.config.schemaAnimation !== false;
 		if (!this.schemaEnabled && (await this.getObjectAsync('calculated.schema'))) {
 			await this.delObjectAsync('calculated.schema');
 		}

@@ -128,6 +128,31 @@
 				stroke: var(--off);
 				stroke-dasharray: 6 6;
 			}
+			/* flow marks: soft dots that move along the pipe in the direction of the arrow */
+			.flow {
+				fill: none;
+				stroke-width: 5;
+				stroke-linecap: round;
+				stroke-opacity: 0.45;
+				stroke-dasharray: 0.1 21.9;
+				animation: flow 2.2s steps(22) infinite;
+			}
+			.flow.hot {
+				stroke: var(--hot);
+			}
+			.flow.cold {
+				stroke: var(--cold);
+			}
+			@keyframes flow {
+				to {
+					stroke-dashoffset: -22;
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.flow {
+					display: none;
+				}
+			}
 			.arrow.hot {
 				fill: var(--hot);
 			}
@@ -290,6 +315,7 @@
 				var ROWS = [
 					['t1', ['Outdoor temperature T1', 'Außentemperatur T1'], '°C'],
 					['tl2', ['Evaporator air TL2', 'Verdampfer Luft TL2'], '°C'],
+					['ta4', ['Drip pan TA4', 'Kondensatwanne TA4'], '°C'],
 					['tr5', ['Suction gas TR5', 'Sauggas TR5'], '°C'],
 					['pl1', ['Low pressure temperature PL1', 'Niederdruck-Temperatur PL1'], '°C'],
 					['tr6', ['Hot gas TR6', 'Heißgas TR6'], '°C'],
@@ -429,8 +455,9 @@
 				 *
 				 * @param {string} mode - heating, dhw, defrost or other (everything grey)
 				 * @param {object} values - Values of the data
+				 * @param {boolean} animate - Moving flow marks on the active pipes
 				 */
-				function draw(mode, values) {
+				function draw(mode, values, animate) {
 					var heating = mode === 'heating';
 					var dhw = mode === 'dhw';
 					var defrost = mode === 'defrost';
@@ -460,6 +487,18 @@
 							})
 							.join(' ');
 						el('path', { d: d, class: 'pipe ' + color }, g);
+						if (animate && color !== 'off') {
+							// The diagram is redrawn on every update; the shared start time keeps the dots moving without a jump
+							el(
+								'path',
+								{
+									d: d,
+									class: 'flow ' + color,
+									style: 'animation-delay:-' + (Date.now() % 2200) + 'ms',
+								},
+								g,
+							);
+						}
 						var a = points[points.length - 2];
 						var b = points[points.length - 1];
 						var angle = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
@@ -730,12 +769,22 @@
 						t(['Air', 'Luft']) + ' TL2 ' + v('tl2') + ' °C',
 						t(['Fan', 'Lüfter']) + ' ' + v('fanSpeed', 0) + ' %',
 					]);
+					if (typeof values.ta4 === 'number') {
+						label(
+							196,
+							414,
+							['TA4 ' + t(['drip pan', 'Kondensatwanne']) + ' ' + v('ta4') + ' °C'],
+							'middle',
+						);
+					}
 					var power =
 						typeof values.compressorPower === 'number'
 							? ' · ' + num(values.compressorPower / 1000, 2) + ' kW'
 							: '';
-					card(400, 150, 200, 108, 'compressor', c('hot'), t(['Compressor', 'Verdichter']), [
+					card(400, 150, 200, 132, 'compressor', c('hot'), t(['Compressor', 'Verdichter']), [
 						v('compressorSpeed', 0) + ' %' + power,
+						t(['Low pressure', 'Niederdruck']) + ' PL1 ' + v('pl1') + ' °C',
+						t(['High pressure', 'Hochdruck']) + ' PH1 ' + v('ph1') + ' °C',
 					]);
 					card(400, 300, 160, 108, 'expansion', c('cold'), t(['Expansion valve', 'Expansionsventil']), [
 						v('expansionValve', 0) + ' %',
@@ -839,10 +888,11 @@
 					}
 
 					// sensor labels
-					label(214, 180, ['TR5 ' + t(['suction gas', 'Sauggas']) + ' ' + v('tr5') + ' °C']);
-					label(214, 212, ['PL1 ' + v('pl1') + ' °C']);
-					label(695, 180, ['TR6 ' + v('tr6') + ' °C'], 'middle');
-					label(695, 212, ['PH1 ' + v('ph1') + ' °C'], 'middle');
+					// The sensors sit at the compressor: while defrosting the hot gas leaves on the left, so the labels change sides
+					var suctionText = 'TR5 ' + t(['suction gas', 'Sauggas']) + ' ' + v('tr5') + ' °C';
+					var hotGasText = 'TR6 ' + t(['hot gas', 'Heißgas']) + ' ' + v('tr6') + ' °C';
+					label(214, 180, [defrost ? hotGasText : suctionText]);
+					label(695, 180, [defrost ? suctionText : hotGasText], 'middle');
 					label(612, 330, ['TR3 ' + v('tr3') + ' °C'], 'middle');
 					label(348, 330, ['TR4 ' + v('tr4') + ' °C'], 'middle');
 					label(690, 454, ['TC3 ' + t(['flow', 'Vorlauf']) + ' ' + v('tc3') + ' °C'], 'end');
@@ -881,6 +931,7 @@
 					});
 					[
 						'TL2 ' + t(['evaporator air', 'Verdampfer Luft']),
+						'TA4 ' + t(['drip pan', 'Kondensatwanne']),
 						'TR5 ' + t(['suction gas', 'Sauggas']),
 						'TR6 ' + t(['hot gas', 'Heißgas']),
 						'TR3 ' + t(['liquid line (heating)', 'Flüssigkeitsleitung (Heizen)']),
@@ -898,7 +949,7 @@
 					});
 					label(
 						1016,
-						470,
+						486,
 						[t(['Crossing = no connection', 'Kreuzung = keine Verbindung'])],
 						'start',
 						'small muted',
@@ -925,7 +976,11 @@
 					hintElement.textContent = connected
 						? t(TEXT.updated) + ': ' + new Date().toLocaleTimeString(locale)
 						: t(TEXT.offline);
-					draw(mode === 'heating' || mode === 'dhw' || mode === 'defrost' ? mode : 'other', values);
+					draw(
+						mode === 'heating' || mode === 'dhw' || mode === 'defrost' ? mode : 'other',
+						values,
+						data.animation !== false,
+					);
 					rowsElement.textContent = '';
 					ROWS.forEach(function (row) {
 						var tr = document.createElement('tr');
@@ -944,7 +999,7 @@
 					modeElement.textContent = t(MODES.unknown);
 					modeElement.className = 'pill off';
 					hintElement.textContent = t(TEXT.noData);
-					draw('other', {});
+					draw('other', {}, false);
 					rowsElement.textContent = '';
 				}
 

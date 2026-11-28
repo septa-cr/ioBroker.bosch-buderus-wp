@@ -159,6 +159,7 @@ The adapter can offer a page that shows the operating state of the heat pump (he
 - Switch it on in the adapter settings, tab **Plant diagram** (it is off by default), and save. Then the adapter writes the data point `calculated.schema` (a short JSON text with the operating state and the values) and keeps it up to date. If you switch it off again, the data point is deleted.
 - The page is delivered by the ioBroker **web adapter**, so a web instance must be installed. The button **Open plant diagram** in the same tab opens it (the adapter takes the port from the first enabled web instance and the address from the host; this is not yet tested with several network cards). Or you open it by hand in the browser at `http://<IP of ioBroker>:<web port>/bosch-buderus-wp/index.html` (for example `http://192.168.1.10:8082/bosch-buderus-wp/index.html`).
 - In the same tab you choose the appearance of the page: automatic (like the browser), light or dark.
+- Soft moving dots show the flow direction in the active pipes. You can switch this off in the same tab ("Animate the flow direction").
 - The page reads only the one data point `calculated.schema` (and `info.connection`) every five seconds, and only while it is open in a browser.
 - The diagram is drawn for a heat pump WLW186i/176i with indoor unit TP70. With other systems values may be missing or wrongly assigned.
 - The sensor names (T0, TC0, TC3 and so on) follow the Buderus example scheme for the WLW186i/176i TP70. T0 (heating flow) and TC0 (return) match the Buderus app; other assignments, for example TC1 (flow of the heat pump, `signals.SRC.IntFlowTemp`) and the position of the sensors in the scheme, are not confirmed by the manufacturer.
@@ -186,6 +187,11 @@ This adapter was developed with the help of an AI assistant (Claude by Anthropic
 This adapter is a private project and is not affiliated with Bosch Thermotechnik GmbH or Buderus. All product and company names are trademarks of their respective owners. Use at your own risk.
 
 ## Changelog
+
+### **WORK IN PROGRESS**
+
+- (septa-cr) Plant diagram: the drip pan temperature TA4 is shown below the evaporator, the low and high pressure (PL1, PH1) moved into the compressor box, and while defrosting the labels of the suction gas and the hot gas change sides, because the sensors sit at the compressor
+- (septa-cr) Plant diagram: soft moving dots show the flow direction in the active pipes; the new option "Animate the flow direction" in the tab "Plant diagram" switches them off
 
 ### 0.2.1 (2026-11-28)
 

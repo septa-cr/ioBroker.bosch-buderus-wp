@@ -182,7 +182,8 @@
         "interval": 60,
         "diagnosis": false,
         "schemaEnabled": false,
-        "schemaTheme": "auto"
+        "schemaTheme": "auto",
+        "schemaAnimation": true
     },
     "objects": [],
     "instanceObjects": [
