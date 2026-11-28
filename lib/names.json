@@ -573,17 +573,17 @@
 			"zh-cn": "蒸发器空气温度TL1"
 		},
 		"/heatSources/sensors/evaporatorTemp_tl2": {
-			"en": "Evaporator air temperature TL2",
-			"de": "Verdampfer Lufttemperatur TL2",
-			"ru": "Температура воздуха на испарителе TL2",
-			"pt": "Temperatura do ar no evaporador TL2",
-			"nl": "Luchttemperatuur verdamper TL2",
-			"fr": "Température de l'air à l'évaporateur TL2",
-			"it": "Temperatura aria evaporatore TL2",
-			"es": "Temperatura del aire del evaporador TL2",
-			"pl": "Temperatura powietrza na parowniku TL2",
-			"uk": "Температура повітря на випарнику TL2",
-			"zh-cn": "蒸发器空气温度TL2"
+			"en": "Outside air inlet temperature (TL2)",
+			"de": "Außenlufteintrittstemperatur (TL2)",
+			"ru": "Температура входящего наружного воздуха (TL2)",
+			"pt": "Temperatura de entrada do ar exterior (TL2)",
+			"nl": "Intredetemperatuur buitenlucht (TL2)",
+			"fr": "Température d'entrée de l'air extérieur (TL2)",
+			"it": "Temperatura ingresso aria esterna (TL2)",
+			"es": "Temperatura de entrada del aire exterior (TL2)",
+			"pl": "Temperatura powietrza zewnętrznego na wlocie (TL2)",
+			"uk": "Температура вхідного зовнішнього повітря (TL2)",
+			"zh-cn": "室外空气进气温度 (TL2)"
 		},
 		"/heatSources/smartFunction/active": {
 			"en": "DHW smart function active",
@@ -2692,17 +2692,17 @@
 			"zh-cn": "循环泵状态"
 		},
 		"/signals/SRC.HC1.FlowCtrl.PumpVolumeFlow": {
-			"en": "Heating circuit 1 pump volume flow",
-			"de": "Heizkreis 1 Pumpe Volumenstrom",
-			"ru": "Объёмный расход насоса контура отопления 1",
-			"pt": "Vazão da bomba do circuito de aquecimento 1",
-			"nl": "Volumestroom pomp verwarmingscircuit 1",
-			"fr": "Débit de la pompe du circuit de chauffage 1",
-			"it": "Portata della pompa del circuito di riscaldamento 1",
-			"es": "Caudal de la bomba del circuito de calefacción 1",
-			"pl": "Przepływ pompy obiegu grzewczego 1",
-			"uk": "Об'ємна витрата насоса контуру опалення 1",
-			"zh-cn": "供暖回路1泵体积流量"
+			"en": "Heating circuit 1 pump volume flow (PC1)",
+			"de": "Heizkreis 1 Pumpe Volumenstrom (PC1)",
+			"ru": "Объёмный расход насоса контура отопления 1 (PC1)",
+			"pt": "Vazão da bomba do circuito de aquecimento 1 (PC1)",
+			"nl": "Volumestroom pomp verwarmingscircuit 1 (PC1)",
+			"fr": "Débit de la pompe du circuit de chauffage 1 (PC1)",
+			"it": "Portata della pompa del circuito di riscaldamento 1 (PC1)",
+			"es": "Caudal de la bomba del circuito de calefacción 1 (PC1)",
+			"pl": "Przepływ pompy obiegu grzewczego 1 (PC1)",
+			"uk": "Об'ємна витрата насоса контуру опалення 1 (PC1)",
+			"zh-cn": "供暖回路1泵体积流量 (PC1)"
 		},
 		"/signals/SRC.HC1.FlowCtrl.ReqFlowTemp": {
 			"en": "Heating circuit 1 requested flow temperature",
@@ -3030,17 +3030,17 @@
 			"zh-cn": "能源管理器供水温度下限设定值"
 		},
 		"/signals/SRC.SystemPumpVolumeFlow": {
-			"en": "System pump volume flow",
-			"de": "Systempumpe Volumenstrom",
-			"ru": "Объёмный расход системного насоса",
-			"pt": "Vazão da bomba do sistema",
-			"nl": "Volumestroom systeempomp",
-			"fr": "Débit de la pompe du système",
-			"it": "Portata della pompa di sistema",
-			"es": "Caudal de la bomba del sistema",
-			"pl": "Przepływ pompy systemowej",
-			"uk": "Об'ємна витрата системного насоса",
-			"zh-cn": "系统泵体积流量"
+			"en": "System pump volume flow (PC0)",
+			"de": "Systempumpe Volumenstrom (PC0)",
+			"ru": "Объёмный расход системного насоса (PC0)",
+			"pt": "Vazão da bomba do sistema (PC0)",
+			"nl": "Volumestroom systeempomp (PC0)",
+			"fr": "Débit de la pompe du système (PC0)",
+			"it": "Portata della pompa di sistema (PC0)",
+			"es": "Caudal de la bomba del sistema (PC0)",
+			"pl": "Przepływ pompy systemowej (PC0)",
+			"uk": "Об'ємна витрата системного насоса (PC0)",
+			"zh-cn": "系统泵体积流量 (PC0)"
 		},
 		"/signals/SRC.CUHP.Cooling.Active": {
 			"en": "Cooling active",
@@ -4176,17 +4176,17 @@
 			"zh-cn": "热源 {n}：室外机风扇转速"
 		},
 		"/heatSources/hs{n}/pumpVolumeFlow": {
-			"en": "Heat source {n}: Pump volume flow",
-			"de": "Wärmeerzeuger {n}: Pumpe Volumenstrom",
-			"ru": "Источник тепла {n}: Объёмный расход насоса",
-			"pt": "Fonte de calor {n}: Vazão da bomba",
-			"nl": "Warmteopwekker {n}: Volumestroom pomp",
-			"fr": "Générateur de chaleur {n} : Débit de la pompe",
-			"it": "Generatore di calore {n}: Portata della pompa",
-			"es": "Generador de calor {n}: Caudal de la bomba",
-			"pl": "Źródło ciepła {n}: Przepływ pompy",
-			"uk": "Джерело тепла {n}: Об'ємна витрата насоса",
-			"zh-cn": "热源 {n}：泵体积流量"
+			"en": "Heat source {n}: Pump volume flow (PC0)",
+			"de": "Wärmeerzeuger {n}: Pumpe Volumenstrom (PC0)",
+			"ru": "Источник тепла {n}: Объёмный расход насоса (PC0)",
+			"pt": "Fonte de calor {n}: Vazão da bomba (PC0)",
+			"nl": "Warmteopwekker {n}: Volumestroom pomp (PC0)",
+			"fr": "Générateur de chaleur {n} : Débit de la pompe (PC0)",
+			"it": "Generatore di calore {n}: Portata della pompa (PC0)",
+			"es": "Generador de calor {n}: Caudal de la bomba (PC0)",
+			"pl": "Źródło ciepła {n}: Przepływ pompy (PC0)",
+			"uk": "Джерело тепла {n}: Об'ємна витрата насоса (PC0)",
+			"zh-cn": "热源 {n}：泵体积流量 (PC0)"
 		},
 		"/heatSources/hs{n}/refrigerant/status": {
 			"en": "Heat source {n}: Refrigerant circuit status",
