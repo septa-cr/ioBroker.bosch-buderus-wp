@@ -187,7 +187,7 @@ This adapter is a private project and is not affiliated with Bosch Thermotechnik
 
 ## Changelog
 
-### **WORK IN PROGRESS**
+### 0.2.1 (2026-11-28)
 
 - (septa-cr) Plant diagram: the radiator card now shows the flow target and the room target, the labels of the heating circuit flow (T0) and the heat pump return (TC0) are clearer, and the system pressure is shown in the heading of the indoor unit
 - (septa-cr) The settings tab "Plant diagram" now says that a change of the appearance can take up to one polling interval to show
