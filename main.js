@@ -59,6 +59,8 @@ const SCHEMA_VALUES = {
 	dhwValve: 'signals.SRC.CUHP.HP1.DHWValve',
 	fourwayValve: 'signals.SRC.CUHP.HP1.FourwayValve',
 	heatingPump: 'heatingCircuits.hc1.pumpStatus',
+	flowSetpoint: 'heatSources.currentSupplySetpoint',
+	roomSetpoint: 'heatingCircuits.hc1.currentRoomSetpoint',
 };
 
 /** All data points whose value is remembered for the plant diagram */

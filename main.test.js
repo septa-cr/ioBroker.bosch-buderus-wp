@@ -604,6 +604,18 @@ describe('Anlagenschema', () => {
 			expect(names.paths['/signals/SRC.IntFlowTemp'].en).to.include('(TC1)');
 		});
 
+		it('liefert die Solltemperaturen für die Heizkörper-Karte', () => {
+			expect(h.SCHEMA_VALUES.flowSetpoint).to.equal('heatSources.currentSupplySetpoint');
+			expect(h.SCHEMA_VALUES.roomSetpoint).to.equal('heatingCircuits.hc1.currentRoomSetpoint');
+			const latest = new Map([
+				[h.SCHEMA_VALUES.flowSetpoint, 47],
+				[h.SCHEMA_VALUES.roomSetpoint, 21.5],
+			]);
+			const data = h.buildSchemaData(latest);
+			expect(data.values.flowSetpoint).to.equal(47);
+			expect(data.values.roomSetpoint).to.equal(21.5);
+		});
+
 		it('die Seite im Ordner www kennt jeden Wert der Schemadaten', () => {
 			const page = fs.readFileSync(path.join(__dirname, 'www', 'index.html'), 'utf8');
 			for (const key of Object.keys(h.SCHEMA_VALUES)) {

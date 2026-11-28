@@ -310,6 +310,8 @@
 					['dhwValve', ['Hot water valve', 'Warmwasserventil'], 'switch'],
 					['fourwayValve', ['Four-way valve', 'Vierwegeventil'], 'switch'],
 					['heatingPump', ['Heating circuit pump', 'Heizkreispumpe'], 'switch'],
+					['flowSetpoint', ['Flow target temperature', 'Vorlauf-Solltemperatur'], '°C'],
+					['roomSetpoint', ['Room target temperature', 'Raum-Solltemperatur'], '°C'],
 				];
 
 				/** Icons (28 x 28) */
@@ -786,7 +788,20 @@
 					);
 
 					// consumers
-					card(100, 982, 200, 108, 'radiator', c('hot'), t(['Radiator', 'Heizkörper']), [], c('hot'));
+					card(
+						100,
+						982,
+						200,
+						108,
+						'radiator',
+						c('hot'),
+						t(['Radiator', 'Heizkörper']),
+						[
+							t(['Flow target', 'Vorlauf-Soll']) + ' ' + v('flowSetpoint') + ' °C',
+							t(['Room target', 'Raum-Soll']) + ' ' + v('roomSetpoint') + ' °C',
+						],
+						c('hot'),
+					);
 					var tw1 = 'TW1 ' + v('tw1') + ' °C';
 					if (dhw) {
 						card(
