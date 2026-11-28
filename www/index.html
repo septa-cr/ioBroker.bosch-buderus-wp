@@ -60,7 +60,7 @@
 					sans-serif;
 			}
 			main {
-				max-width: 1200px;
+				max-width: 1700px;
 				margin: 0 auto;
 				padding: 8px 16px 32px;
 			}
@@ -91,8 +91,35 @@
 				margin: 0;
 				color: var(--muted);
 			}
+			.layout {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: flex-start;
+				justify-content: center;
+				gap: 16px;
+			}
 			.wrap {
+				flex: 0 1 auto;
+				min-width: 0;
 				overflow-x: auto;
+			}
+			.side {
+				flex: 1 1 300px;
+				min-width: 280px;
+				max-width: 440px;
+			}
+			.side[hidden] {
+				display: none;
+			}
+			.btn {
+				margin-left: auto;
+				padding: 6px 14px;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				background: var(--card);
+				color: var(--ink);
+				font: inherit;
+				cursor: pointer;
 			}
 			svg#diagram {
 				display: block;
@@ -103,7 +130,12 @@
 			/* on wide screens the drawing is scaled so that it fits into the height of the window */
 			@media (min-width: 900px) {
 				svg#diagram {
+					width: auto;
 					height: calc(100vh - 56px);
+				}
+				.side {
+					max-height: calc(100vh - 56px);
+					overflow-y: auto;
 				}
 			}
 			/* drawing */
@@ -208,22 +240,19 @@
 			tspan.b {
 				font-weight: 700;
 			}
-			details {
-				margin-top: 16px;
-			}
-			summary {
-				cursor: pointer;
-				color: var(--muted);
-			}
 			table {
 				width: 100%;
-				margin-top: 8px;
+				margin-top: 0;
 				border-collapse: collapse;
 				background: var(--card);
 				border: 1px solid var(--line);
 			}
+			/* the size of the list follows the height of the window, so that all rows fit without scrolling */
+			.side table {
+				font-size: clamp(10px, calc((100vh - 190px) / 66), 15px);
+			}
 			td {
-				padding: 6px 12px;
+				padding: 0.25em 0.8em;
 				border-bottom: 1px solid var(--line);
 			}
 			tr:last-child td {
@@ -235,8 +264,8 @@
 				white-space: nowrap;
 			}
 			.foot {
-				margin-top: 16px;
-				font-size: 13px;
+				margin: 12px 4px 0;
+				font-size: 12px;
 				color: var(--muted);
 			}
 		</style>
@@ -253,24 +282,33 @@
 					id="hint"
 					class="hint"
 				></p>
+				<button
+					id="toggle"
+					class="btn"
+					type="button"
+				></button>
 			</div>
-			<div class="wrap">
-				<svg
-					id="diagram"
-					viewBox="48 108 1184 1068"
-					role="img"
-				></svg>
+			<div class="layout">
+				<div class="wrap">
+					<svg
+						id="diagram"
+						viewBox="48 108 1184 1068"
+						role="img"
+					></svg>
+				</div>
+				<aside
+					id="side"
+					class="side"
+				>
+					<table>
+						<tbody id="rows"></tbody>
+					</table>
+					<p
+						id="foot"
+						class="foot"
+					></p>
+				</aside>
 			</div>
-			<details>
-				<summary id="allValues"></summary>
-				<table>
-					<tbody id="rows"></tbody>
-				</table>
-			</details>
-			<p
-				id="foot"
-				class="foot"
-			></p>
 		</main>
 		<script>
 			(function () {
@@ -285,8 +323,8 @@
 				var TEXT = {
 					title: ['Plant diagram', 'Anlagenschema'],
 					foot: [
-						'Drawn after the Buderus example scheme for WLW186i/176i with indoor unit TP70. The piping inside is read from a scheme and is not confirmed. There is no measured value for the return of the heating circuit and of the hot water cylinder; TC0 is the common return to the condenser. When the refrigerant circuit defrosts, it is drawn reversed; this is an assumption.',
-						'Gezeichnet nach dem Anlagenbeispiel von Buderus für WLW186i/176i mit Inneneinheit TP70. Die Verrohrung innen ist aus einem Schema gelesen und nicht bestätigt. Für den Rücklauf von Heizkreis und Warmwasserspeicher gibt es keinen eigenen Messwert; TC0 ist der gemeinsame Rücklauf zum Verflüssiger. Beim Abtauen ist der Kältekreis umgekehrt gezeichnet; das ist eine Annahme.',
+						'Drawn after the Buderus example scheme for WLW186i/176i with indoor unit TP70. The piping inside is read from a scheme and is not confirmed. There is no measured value for the return of the heating circuit and of the hot water cylinder; TC0 is the common return to the condenser.',
+						'Gezeichnet nach dem Anlagenbeispiel von Buderus für WLW186i/176i mit Inneneinheit TP70. Die Verrohrung innen ist aus einem Schema gelesen und nicht bestätigt. Für den Rücklauf von Heizkreis und Warmwasserspeicher gibt es keinen eigenen Messwert; TC0 ist der gemeinsame Rücklauf zum Verflüssiger.',
 					],
 					noData: [
 						'No data. Is the option "Show plant diagram" switched on in the adapter settings, and is the adapter running?',
@@ -294,7 +332,8 @@
 					],
 					offline: ['No connection to the gateway.', 'Keine Verbindung zum Gateway.'],
 					updated: ['Updated', 'Aktualisiert'],
-					allValues: ['All values', 'Alle Werte'],
+					showValues: ['Show values', 'Werte anzeigen'],
+					hideValues: ['Hide values', 'Werte ausblenden'],
 					on: ['on', 'an'],
 					off: ['off', 'aus'],
 				};
@@ -1102,7 +1141,27 @@
 				document.documentElement.lang = german ? 'de' : 'en';
 				document.title = t(TEXT.title);
 				document.getElementById('title').textContent = t(TEXT.title);
-				document.getElementById('allValues').textContent = t(TEXT.allValues);
+				var side = document.getElementById('side');
+				var toggle = document.getElementById('toggle');
+				function showSide(open) {
+					side.hidden = !open;
+					toggle.textContent = t(open ? TEXT.hideValues : TEXT.showValues);
+					try {
+						localStorage.setItem('schemaValues', open ? '1' : '0');
+					} catch (e) {
+						// storage may be blocked; the page works without it
+					}
+				}
+				var saved = null;
+				try {
+					saved = localStorage.getItem('schemaValues');
+				} catch (e) {
+					saved = null;
+				}
+				showSide(saved !== '0');
+				toggle.addEventListener('click', function () {
+					showSide(side.hidden);
+				});
 				document.getElementById('foot').textContent = t(TEXT.foot);
 				svg.setAttribute('aria-label', t(TEXT.title));
 

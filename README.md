@@ -188,6 +188,10 @@ This adapter is a private project and is not affiliated with Bosch Thermotechnik
 
 ## Changelog
 
+### **WORK IN PROGRESS**
+
+- (septa-cr) Plant diagram: the list of all values now stands to the right of the diagram, with a button to show or hide it, and its size follows the height of the window so that all values fit without scrolling; the note below the diagram no longer says that the reversed drawing while defrosting is an assumption
+
 ### 0.2.2 (2026-11-28)
 
 - (septa-cr) Plant diagram: the drip pan temperature TA4 is shown below the evaporator, the low and high pressure (PL1, PH1) moved into the compressor box, and while defrosting the labels of the suction gas and the hot gas change sides, because the sensors sit at the compressor
