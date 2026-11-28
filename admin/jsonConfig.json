@@ -336,6 +336,16 @@
                     "lg": 4,
                     "xl": 4
                 },
+                "_schemaHint": {
+                    "type": "staticText",
+                    "text": "After you change the appearance, it can take up to one polling interval until the page switches. If the page does not change, reload it with Ctrl+F5 or open it in a private window.",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "_schemaNote": {
                     "type": "staticText",
                     "text": "This function is still under development: the page draws the plant diagram and shows the operating state and the current values. The diagram is drawn for a heat pump WLW186i/176i with indoor unit TP70; with other systems values may be missing or wrongly assigned.",

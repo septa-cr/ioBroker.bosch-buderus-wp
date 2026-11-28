@@ -870,6 +870,7 @@ describe('Dateien des Adapters', () => {
 		const theme = config.items._schemaTab.items.schemaTheme;
 		expect(theme.type).to.equal('select');
 		expect(theme.options.map(o => o.value)).to.deep.equal(['auto', 'light', 'dark']);
+		expect(config.items._schemaTab.items._schemaHint.type).to.equal('staticText');
 	});
 
 	it('die Seite des Anlagenschemas liegt im Ordner www und es gibt keinen Link mit Platzhalter für die Adresse', () => {
