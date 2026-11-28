@@ -260,7 +260,7 @@
 				var TEXT = {
 					title: ['Plant diagram', 'Anlagenschema'],
 					foot: [
-						'Drawn after the Buderus example scheme for WLW186i/176i with indoor unit TP70. The piping inside is read from a faint scheme and is not confirmed. There is no measured value for the return of the heating circuit and of the hot water cylinder; TC0 is the common return to the condenser. When the refrigerant circuit defrosts, it is drawn reversed; this is an assumption.',
+						'Drawn after the Buderus example scheme for WLW186i/176i with indoor unit TP70. The piping inside is read from a scheme and is not confirmed. There is no measured value for the return of the heating circuit and of the hot water cylinder; TC0 is the common return to the condenser. When the refrigerant circuit defrosts, it is drawn reversed; this is an assumption.',
 						'Gezeichnet nach dem Anlagenbeispiel von Buderus für WLW186i/176i mit Inneneinheit TP70. Die Verrohrung innen ist aus einem Schema gelesen und nicht bestätigt. Für den Rücklauf von Heizkreis und Warmwasserspeicher gibt es keinen eigenen Messwert; TC0 ist der gemeinsame Rücklauf zum Verflüssiger. Beim Abtauen ist der Kältekreis umgekehrt gezeichnet; das ist eine Annahme.',
 					],
 					noData: [
@@ -312,6 +312,7 @@
 					['heatingPump', ['Heating circuit pump', 'Heizkreispumpe'], 'switch'],
 					['flowSetpoint', ['Flow target temperature', 'Vorlauf-Solltemperatur'], '°C'],
 					['roomSetpoint', ['Room target temperature', 'Raum-Solltemperatur'], '°C'],
+					['systemPressure', ['System pressure', 'Systemdruck'], 'bar'],
 				];
 
 				/** Icons (28 x 28) */
@@ -548,7 +549,13 @@
 						' T1 ' +
 						v('t1') +
 						' °C';
-					label(80, 508, [t(['Indoor unit', 'Inneneinheit']) + ' (TP70)'], 'start', 'big', true);
+					var indoor = el('text', { x: 80, y: 520, class: 'big' }, g);
+					el('tspan', { class: 'b' }, indoor).textContent = t(['Indoor unit', 'Inneneinheit']);
+					el('tspan', {}, indoor).textContent =
+						' (TP70)' +
+						(typeof values.systemPressure === 'number'
+							? ' · ' + t(['System pressure', 'Systemdruck']) + ' ' + v('systemPressure') + ' bar'
+							: '');
 					label(80, 944, [t(['Consumers', 'Verbraucher'])], 'start', 'big', true);
 
 					// refrigerant circuit (reversed while defrosting)

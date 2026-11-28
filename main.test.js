@@ -607,6 +607,7 @@ describe('Anlagenschema', () => {
 		it('liefert die Solltemperaturen für die Heizkörper-Karte', () => {
 			expect(h.SCHEMA_VALUES.flowSetpoint).to.equal('heatSources.currentSupplySetpoint');
 			expect(h.SCHEMA_VALUES.roomSetpoint).to.equal('heatingCircuits.hc1.currentRoomSetpoint');
+			expect(h.SCHEMA_VALUES.systemPressure).to.equal('heatSources.systemPressure');
 			const latest = new Map([
 				[h.SCHEMA_VALUES.flowSetpoint, 47],
 				[h.SCHEMA_VALUES.roomSetpoint, 21.5],

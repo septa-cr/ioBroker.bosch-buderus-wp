@@ -61,6 +61,7 @@ const SCHEMA_VALUES = {
 	heatingPump: 'heatingCircuits.hc1.pumpStatus',
 	flowSetpoint: 'heatSources.currentSupplySetpoint',
 	roomSetpoint: 'heatingCircuits.hc1.currentRoomSetpoint',
+	systemPressure: 'heatSources.systemPressure',
 };
 
 /** All data points whose value is remembered for the plant diagram */
