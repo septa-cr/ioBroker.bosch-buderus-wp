@@ -339,6 +339,15 @@
 					['flowSetpoint', ['Flow target temperature', 'Vorlauf-Solltemperatur'], '°C'],
 					['roomSetpoint', ['Room target temperature', 'Raum-Solltemperatur'], '°C'],
 					['systemPressure', ['System pressure', 'Systemdruck'], 'bar'],
+					['tr1', ['Compressor TR1', 'Verdichter TR1'], '°C'],
+					['pumpSpeedPc0', ['Speed pump PC0', 'Drehzahl Pumpe PC0'], '%'],
+					['roomTemp', ['Room temperature', 'Raumtemperatur'], '°C'],
+					['humidity', ['Humidity', 'Luftfeuchte'], '%'],
+					['dewPoint', ['Dew point', 'Taupunkt'], '°C'],
+					['dhwSetpoint', ['Hot water target temperature', 'Warmwasser-Solltemperatur'], '°C'],
+					['dhwHeatUp', ['Hot water heat-up', 'Warmwasser Aufheizen'], 'heatup'],
+					['heaterStatus', ['Additional heater', 'Zusatzheizer'], 'heater'],
+					['heaterPower', ['Additional heater power', 'Zusatzheizer Leistung'], 'W'],
 				];
 
 				/** Icons (28 x 28) */
@@ -409,9 +418,29 @@
 				 * @param {string} unit - Unit or "switch" for on/off values
 				 * @returns {string} Text for the table
 				 */
+				/** State of the additional heater (same values as the state of the refrigerant circuit) */
+				var HEATER = {
+					off: ['off', 'aus'],
+					heating: ['heating', 'Heizbetrieb'],
+					dhw: ['hot water', 'Warmwasser'],
+					pool: ['pool', 'Pool'],
+					pool_heat: ['pool', 'Pool'],
+					defrost: ['defrost', 'Abtauen'],
+					alarm: ['alarm', 'Störung'],
+				};
+
+				/** Heat-up of the hot water cylinder: 0 off, 1 heating, 2 after-heating */
+				var HEATUP = { 0: ['off', 'aus'], 1: ['heating', 'Aufheizen'], 2: ['after-heating', 'Nachheizen'] };
+
 				function format(value, unit) {
 					if (value === null || value === undefined) {
 						return '–';
+					}
+					if (unit === 'heater') {
+						return Object.prototype.hasOwnProperty.call(HEATER, value) ? t(HEATER[value]) : String(value);
+					}
+					if (unit === 'heatup') {
+						return Object.prototype.hasOwnProperty.call(HEATUP, value) ? t(HEATUP[value]) : String(value);
 					}
 					if (unit === 'switch') {
 						var on = value === true || value === 'on' || value === 'true';
@@ -466,6 +495,11 @@
 					/** Colour class: grey when the state is not known */
 					function c(color) {
 						return known ? color : 'off';
+					}
+
+					/** Whether the value is there (not every system delivers every value) */
+					function has(key) {
+						return typeof values[key] === 'number';
 					}
 
 					function v(key, digits) {
@@ -546,8 +580,25 @@
 						});
 					}
 
+					/** Text of the additional heater: "off", or the electric power while it runs */
+					function heaterText() {
+						var status = values.heaterStatus;
+						var power = values.heaterPower;
+						if (typeof power === 'number' && power > 0) {
+							return num(power / 1000, 2) + ' kW';
+						}
+						if (power === 0 || status === 'off') {
+							return t(HEATER.off);
+						}
+						if (typeof status === 'string') {
+							return Object.prototype.hasOwnProperty.call(HEATER, status) ? t(HEATER[status]) : status;
+						}
+						return t(['operation unknown', 'Betrieb unbekannt']);
+					}
+
 					/** A card with icon, title and lines */
-					function card(x, y, w, h, ico, color, title, lines, border, dashed, muted) {
+					function card(x, y, w, h, ico, color, title, allLines, border, dashed, muted) {
+						var lines = allLines.filter(Boolean);
 						el(
 							'rect',
 							{
@@ -781,8 +832,9 @@
 						typeof values.compressorPower === 'number'
 							? ' · ' + num(values.compressorPower / 1000, 2) + ' kW'
 							: '';
-					card(400, 150, 200, 132, 'compressor', c('hot'), t(['Compressor', 'Verdichter']), [
+					card(400, 150, 200, 136, 'compressor', c('hot'), t(['Compressor', 'Verdichter']), [
 						v('compressorSpeed', 0) + ' %' + power,
+						has('tr1') ? 'TR1 ' + v('tr1') + ' °C' : null,
 						t(['Low pressure', 'Niederdruck']) + ' PL1 ' + v('pl1') + ' °C',
 						t(['High pressure', 'Hochdruck']) + ' PH1 ' + v('ph1') + ' °C',
 					]);
@@ -796,7 +848,7 @@
 					// indoor unit
 					card(620, 540, 160, 108, 'heater', 'ink', t(['Additional heater', 'Zusatzheizer']), [
 						'TC1 ' + v('tc1') + ' °C',
-						t(['operation unknown', 'Betrieb unbekannt']),
+						heaterText(),
 					]);
 					card(
 						810,
@@ -806,7 +858,12 @@
 						'pump',
 						c('cold'),
 						t(['Pump PC0', 'Pumpe PC0']),
-						['(' + t(['primary circuit', 'Primärkreis']) + ')', v('flowPc0', 0) + ' l/h'],
+						[
+							'(' + t(['primary circuit', 'Primärkreis']) + ')',
+							v('flowPc0', 0) +
+								' l/h' +
+								(typeof values.pumpSpeedPc0 === 'number' ? ' · ' + v('pumpSpeedPc0', 0) + ' %' : ''),
+						],
 						c('cold'),
 					);
 					card(
@@ -845,30 +902,47 @@
 
 					// consumers
 					card(
-						100,
+						85,
 						982,
-						200,
-						108,
+						230,
+						140,
 						'radiator',
 						c('hot'),
 						t(['Radiator', 'Heizkörper']),
 						[
 							t(['Flow target', 'Vorlauf-Soll']) + ' ' + v('flowSetpoint') + ' °C',
 							t(['Room target', 'Raum-Soll']) + ' ' + v('roomSetpoint') + ' °C',
+							has('roomTemp') ? t(['Room actual', 'Raum-Ist']) + ' ' + v('roomTemp') + ' °C' : null,
+							has('humidity')
+								? t(['Humidity', 'Feuchte']) +
+									' ' +
+									v('humidity', 0) +
+									' %' +
+									(has('dewPoint')
+										? ' · ' + t(['dew point', 'Taupunkt']) + ' ' + v('dewPoint', 0) + ' °C'
+										: '')
+								: null,
 						],
 						c('hot'),
 					);
 					var tw1 = 'TW1 ' + v('tw1') + ' °C';
+					var tw1Target = has('dhwSetpoint')
+						? t(['Target', 'Soll']) + ' ' + v('dhwSetpoint', 0) + ' °C'
+						: null;
 					if (dhw) {
+						var charging =
+							values.dhwHeatUp === 2
+								? t(['after-heating', 'Nachheizen'])
+								: t(['is being charged', 'wird gerade geladen']);
 						card(
 							500,
 							982,
 							200,
-							108,
+							120,
 							'dhw',
 							'hot',
 							t(['Hot water cylinder', 'Warmwasserspeicher']),
-							[tw1, t(['is being charged', 'wird gerade geladen'])],
+							[tw1, tw1Target, charging].filter(Boolean),
 							'hot',
 						);
 					} else {
@@ -876,11 +950,11 @@
 							500,
 							982,
 							200,
-							108,
+							120,
 							'dhw',
 							'off',
 							t(['Hot water cylinder', 'Warmwasserspeicher']),
-							[tw1, t(['not being charged', 'wird gerade nicht geladen'])],
+							[tw1, tw1Target, t(['not being charged', 'wird gerade nicht geladen'])].filter(Boolean),
 							'',
 							true,
 							true,
@@ -931,6 +1005,7 @@
 					});
 					[
 						'TL2 ' + t(['evaporator air', 'Verdampfer Luft']),
+						'TR1 ' + t(['compressor', 'Verdichter']),
 						'TA4 ' + t(['drip pan', 'Kondensatwanne']),
 						'TR5 ' + t(['suction gas', 'Sauggas']),
 						'TR6 ' + t(['hot gas', 'Heißgas']),
@@ -949,7 +1024,7 @@
 					});
 					label(
 						1016,
-						486,
+						502,
 						[t(['Crossing = no connection', 'Kreuzung = keine Verbindung'])],
 						'start',
 						'small muted',

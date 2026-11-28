@@ -609,6 +609,15 @@ describe('Anlagenschema', () => {
 			expect(h.SCHEMA_VALUES.roomSetpoint).to.equal('heatingCircuits.hc1.currentRoomSetpoint');
 			expect(h.SCHEMA_VALUES.systemPressure).to.equal('heatSources.systemPressure');
 			expect(h.SCHEMA_VALUES.ta4).to.equal('signals.SRC.CUHP.HP1.DripPanTemp');
+			expect(h.SCHEMA_VALUES.tr1).to.equal('heatSources.hs1.refrigerant.compressorTemp');
+			expect(h.SCHEMA_VALUES.pumpSpeedPc0).to.equal('heatSources.hs1.refrigerant.heatCarrierPumpSpeed');
+			expect(h.SCHEMA_VALUES.roomTemp).to.equal('heatingCircuits.hc1.roomtemperature');
+			expect(h.SCHEMA_VALUES.humidity).to.equal('heatingCircuits.hc1.actualHumidity');
+			expect(h.SCHEMA_VALUES.dewPoint).to.equal('signals.SC.HC1.DewPointTemperature');
+			expect(h.SCHEMA_VALUES.dhwSetpoint).to.equal('dhwCircuits.dhw1.currentSetpoint');
+			expect(h.SCHEMA_VALUES.dhwHeatUp).to.equal('signals.SRC.IntDHW.HeatUpActive');
+			expect(h.SCHEMA_VALUES.heaterStatus).to.equal('heatSources.Source.eHeater.status');
+			expect(h.SCHEMA_VALUES.heaterPower).to.equal('heatSources.eHeater.powerElecActual');
 			const latest = new Map([
 				[h.SCHEMA_VALUES.flowSetpoint, 47],
 				[h.SCHEMA_VALUES.roomSetpoint, 21.5],

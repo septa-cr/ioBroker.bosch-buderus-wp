@@ -63,6 +63,15 @@ const SCHEMA_VALUES = {
 	flowSetpoint: 'heatSources.currentSupplySetpoint',
 	roomSetpoint: 'heatingCircuits.hc1.currentRoomSetpoint',
 	systemPressure: 'heatSources.systemPressure',
+	tr1: 'heatSources.hs1.refrigerant.compressorTemp',
+	pumpSpeedPc0: 'heatSources.hs1.refrigerant.heatCarrierPumpSpeed',
+	roomTemp: 'heatingCircuits.hc1.roomtemperature',
+	humidity: 'heatingCircuits.hc1.actualHumidity',
+	dewPoint: 'signals.SC.HC1.DewPointTemperature',
+	dhwSetpoint: 'dhwCircuits.dhw1.currentSetpoint',
+	dhwHeatUp: 'signals.SRC.IntDHW.HeatUpActive',
+	heaterStatus: 'heatSources.Source.eHeater.status',
+	heaterPower: 'heatSources.eHeater.powerElecActual',
 };
 
 /** All data points whose value is remembered for the plant diagram */

@@ -191,6 +191,7 @@ This adapter is a private project and is not affiliated with Bosch Thermotechnik
 ### **WORK IN PROGRESS**
 
 - (septa-cr) Plant diagram: the drip pan temperature TA4 is shown below the evaporator, the low and high pressure (PL1, PH1) moved into the compressor box, and while defrosting the labels of the suction gas and the hot gas change sides, because the sensors sit at the compressor
+- (septa-cr) Plant diagram: new values are shown where the system delivers them: the state and power of the additional heater (instead of "operation unknown"), room temperature, humidity and dew point at the radiator, the target and the after-heating of the hot water cylinder, TR1 at the compressor and the speed of the pump PC0
 - (septa-cr) Plant diagram: soft moving dots show the flow direction in the active pipes; the new option "Animate the flow direction" in the tab "Plant diagram" switches them off
 
 ### 0.2.1 (2026-11-28)
