@@ -261,7 +261,7 @@
 					title: ['Plant diagram', 'Anlagenschema'],
 					foot: [
 						'Drawn after the Buderus example scheme for WLW186i/176i with indoor unit TP70. The piping inside is read from a faint scheme and is not confirmed. There is no measured value for the return of the heating circuit and of the hot water cylinder; TC0 is the common return to the condenser. When the refrigerant circuit defrosts, it is drawn reversed; this is an assumption.',
-						'Gezeichnet nach dem Anlagenbeispiel von Buderus für WLW186i/176i mit Inneneinheit TP70. Die Verrohrung innen ist aus einem blassen Schema gelesen und nicht bestätigt. Für den Rücklauf von Heizkreis und Warmwasserspeicher gibt es keinen eigenen Messwert; TC0 ist der gemeinsame Rücklauf zum Verflüssiger. Beim Abtauen ist der Kältekreis umgekehrt gezeichnet; das ist eine Annahme.',
+						'Gezeichnet nach dem Anlagenbeispiel von Buderus für WLW186i/176i mit Inneneinheit TP70. Die Verrohrung innen ist aus einem Schema gelesen und nicht bestätigt. Für den Rücklauf von Heizkreis und Warmwasserspeicher gibt es keinen eigenen Messwert; TC0 ist der gemeinsame Rücklauf zum Verflüssiger. Beim Abtauen ist der Kältekreis umgekehrt gezeichnet; das ist eine Annahme.',
 					],
 					noData: [
 						'No data. Is the option "Show plant diagram" switched on in the adapter settings, and is the adapter running?',
@@ -839,9 +839,9 @@
 					label(612, 330, ['TR3 ' + v('tr3') + ' °C'], 'middle');
 					label(348, 330, ['TR4 ' + v('tr4') + ' °C'], 'middle');
 					label(690, 454, ['TC3 ' + t(['flow', 'Vorlauf']) + ' ' + v('tc3') + ' °C'], 'end');
-					label(902, 454, ['TC0 ' + t(['return', 'Rücklauf']), v('tc0') + ' °C']);
+					label(878, 454, ['TC0 ' + t(['return heat pump', 'Rücklauf Wärmepumpe']), v('tc0') + ' °C'], 'end');
 					label(690, 666, ['TC1 ' + t(['flow', 'Vorlauf']) + ' ' + v('tc1') + ' °C'], 'end');
-					label(212, 750, ['T0 ' + t(['flow', 'Vorlauf']) + ' ' + v('t0') + ' °C']);
+					label(212, 730, ['T0 ' + t(['flow heating circuit', 'Vorlauf Heizkreis']), v('t0') + ' °C']);
 					label(272, 836, [
 						t(['Return heating circuit', 'Rücklauf Heizkreis']) +
 							(dhw
