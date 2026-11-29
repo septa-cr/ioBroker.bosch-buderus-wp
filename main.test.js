@@ -874,7 +874,7 @@ describe('Dateien des Adapters', () => {
 	it('das Anlagenschema ist standardmäßig ausgeschaltet und hat einen Schalter im dritten Reiter', () => {
 		expect(ioPackage.native.schemaEnabled).to.equal(false);
 		const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'admin', 'jsonConfig.json'), 'utf8'));
-		expect(Object.keys(config.items).length).to.equal(3);
+		expect(Object.keys(config.items).length).to.equal(4);
 		expect(config.items._schemaTab.items.schemaEnabled.type).to.equal('checkbox');
 		expect(ioPackage.native.schemaTheme).to.equal('auto');
 		const open = config.items._schemaTab.items._openDiagram;
@@ -887,6 +887,49 @@ describe('Dateien des Adapters', () => {
 		expect(config.items._schemaTab.items._schemaHint.type).to.equal('staticText');
 		expect(ioPackage.native.schemaAnimation).to.equal(true);
 		expect(config.items._schemaTab.items.schemaAnimation.type).to.equal('checkbox');
+	});
+
+	it('der vierte Reiter für die Verlaufsdiagramme hat Voreinstellungen und alle Texte sind in allen Sprachen übersetzt', () => {
+		const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'admin', 'jsonConfig.json'), 'utf8'));
+		const tab = config.items._chartsTab;
+		expect(tab.items.chartsHistory.type).to.equal('instance');
+		expect(tab.items.chartsHistory.adapter).to.equal('_dataSources');
+		expect(tab.items.chartsList.type).to.equal('table');
+		expect(tab.items.chartsSeries.type).to.equal('table');
+		// four charts, each with a known type and period
+		expect(ioPackage.native.chartsList.length).to.equal(4);
+		const periods = tab.items.chartsList.items.find(c => c.attr === 'period').options.map(o => o.value);
+		ioPackage.native.chartsList.forEach(row => {
+			expect(['line', 'bar'].includes(row.type)).to.equal(true);
+			expect(periods.includes(row.period)).to.equal(true);
+		});
+		// every data point belongs to one of the four charts
+		expect(ioPackage.native.chartsSeries.length > 0).to.equal(true);
+		ioPackage.native.chartsSeries.forEach(row => {
+			expect(['1', '2', '3', '4'].includes(row.chart)).to.equal(true);
+			expect(row.id.startsWith('bosch-buderus-wp.0.')).to.equal(true);
+		});
+		// all texts of the tab have a translation in every language
+		const texts = new Set();
+		const collect = node => {
+			if (Array.isArray(node)) {
+				node.forEach(collect);
+			} else if (node && typeof node === 'object') {
+				for (const [key, value] of Object.entries(node)) {
+					if (['label', 'text', 'title'].includes(key) && typeof value === 'string' && !/^\d+$/.test(value)) {
+						texts.add(value);
+					}
+					collect(value);
+				}
+			}
+		};
+		collect(tab);
+		for (const lang of ['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'ru', 'uk', 'zh-cn']) {
+			const words = JSON.parse(fs.readFileSync(path.join(__dirname, 'admin', 'i18n', `${lang}.json`), 'utf8'));
+			for (const text of texts) {
+				expect(Object.prototype.hasOwnProperty.call(words, text), `${lang}: ${text}`).to.equal(true);
+			}
+		}
 	});
 
 	it('die Seite des Anlagenschemas liegt im Ordner www und es gibt keinen Link mit Platzhalter für die Adresse', () => {

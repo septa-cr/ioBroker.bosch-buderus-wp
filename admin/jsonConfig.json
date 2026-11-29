@@ -369,6 +369,195 @@
                 }
             },
             "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSIjMjE5NmYzIiBkPSJNMjIgMTFWM2gtN3YzSDlWM0gydjhoN1Y4aDJ2MTBoNHYzaDd2LThoLTd2M2gtMlY4aDJ2M3oiLz48L3N2Zz4="
+        },
+        "_chartsTab": {
+            "type": "panel",
+            "label": "History charts",
+            "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSIjMjE5NmYzIiBkPSJNMyAzaDJ2MTZoMTZ2MkgzVjN6bTQgMTIgNC01IDMgMyA1LTcgMS42IDEuMkwxNC4yIDE2LjMgMTEuMiAxMy4zIDguNiAxNi43IDcgMTV6Ii8+PC9zdmc+",
+            "items": {
+                "_chartsHeader": {
+                    "type": "header",
+                    "text": "History charts (experimental)",
+                    "size": 4,
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_chartsText": {
+                    "type": "staticText",
+                    "text": "The charts page shows the course of values over time. It reads the values directly from a history adapter (InfluxDB, History or SQL), so one of these adapters must be installed and recording must be switched on for every data point you want to show (Objects view, gear symbol of the data point, then your history instance). The page is displayed by the web adapter.",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "chartsHistory": {
+                    "type": "instance",
+                    "adapter": "_dataSources",
+                    "allowDeactivate": true,
+                    "label": "History instance",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "_chartsHint": {
+                    "type": "staticText",
+                    "text": "Only data points with recording switched on deliver values. If a chart stays empty, check the recording of its data points.",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "chartsList": {
+                    "type": "table",
+                    "label": "Charts",
+                    "noDelete": true,
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12,
+                    "items": [
+                        {
+                            "type": "text",
+                            "attr": "title",
+                            "title": "Title",
+                            "width": "40%",
+                            "default": ""
+                        },
+                        {
+                            "type": "select",
+                            "attr": "type",
+                            "title": "Type",
+                            "width": "25%",
+                            "options": [
+                                {
+                                    "label": "Line",
+                                    "value": "line"
+                                },
+                                {
+                                    "label": "Bar",
+                                    "value": "bar"
+                                }
+                            ],
+                            "default": "line"
+                        },
+                        {
+                            "type": "select",
+                            "attr": "period",
+                            "title": "Period when opened",
+                            "width": "35%",
+                            "options": [
+                                {
+                                    "label": "10 minutes",
+                                    "value": "10"
+                                },
+                                {
+                                    "label": "1 hour",
+                                    "value": "60"
+                                },
+                                {
+                                    "label": "6 hours",
+                                    "value": "360"
+                                },
+                                {
+                                    "label": "12 hours",
+                                    "value": "720"
+                                },
+                                {
+                                    "label": "24 hours",
+                                    "value": "1440"
+                                },
+                                {
+                                    "label": "48 hours",
+                                    "value": "2880"
+                                },
+                                {
+                                    "label": "7 days",
+                                    "value": "10080"
+                                }
+                            ],
+                            "default": "720"
+                        }
+                    ]
+                },
+                "chartsSeries": {
+                    "type": "table",
+                    "label": "Data points",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12,
+                    "items": [
+                        {
+                            "type": "select",
+                            "attr": "chart",
+                            "title": "Chart",
+                            "width": "15%",
+                            "options": [
+                                {
+                                    "label": "1",
+                                    "value": "1"
+                                },
+                                {
+                                    "label": "2",
+                                    "value": "2"
+                                },
+                                {
+                                    "label": "3",
+                                    "value": "3"
+                                },
+                                {
+                                    "label": "4",
+                                    "value": "4"
+                                }
+                            ],
+                            "default": "1"
+                        },
+                        {
+                            "type": "objectId",
+                            "attr": "id",
+                            "title": "Data point",
+                            "width": "55%",
+                            "customFilter": {
+                                "common": {
+                                    "custom": "_dataSources"
+                                }
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "attr": "name",
+                            "title": "Display name (optional)",
+                            "width": "30%",
+                            "default": ""
+                        }
+                    ]
+                },
+                "_chartsNote": {
+                    "type": "staticText",
+                    "text": "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                }
+            }
         }
     }
 }

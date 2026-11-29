@@ -190,6 +190,7 @@ This adapter is a private project and is not affiliated with Bosch Thermotechnik
 
 ### **WORK IN PROGRESS**
 
+- (septa-cr) New tab "History charts" in the settings (first step, the charts page itself follows): choose the history instance (InfluxDB, History or SQL), up to four charts with title, type (line or bar) and period, and the data points of each chart; recording has to be switched on for every data point in the history adapter
 - (septa-cr) Plant diagram: on wide screens the button to show or hide the list of values stands above the legend in the drawing; on narrow screens (phone) the drawing uses the full width of the screen (the legend is left out there, the header and the button are smaller), so that it no longer has to be scrolled sideways and is easier to read, zooming with two fingers still works, and the note below the drawing is shorter and names the hydraulic scheme of the manufacturer as its source
 - (septa-cr) Plant diagram: the list of all values now stands to the right of the diagram, with a button to show or hide it, and its size follows the height of the window so that all values fit without scrolling; the note below the diagram no longer says that the reversed drawing while defrosting is an assumption
 

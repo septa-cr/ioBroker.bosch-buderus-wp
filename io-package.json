@@ -183,7 +183,52 @@
         "diagnosis": false,
         "schemaEnabled": false,
         "schemaTheme": "auto",
-        "schemaAnimation": true
+        "schemaAnimation": true,
+        "chartsHistory": "",
+        "chartsList": [
+            {
+                "title": "Temperatures",
+                "type": "line",
+                "period": "720"
+            },
+            {
+                "title": "Compressor",
+                "type": "line",
+                "period": "720"
+            },
+            {
+                "title": "",
+                "type": "line",
+                "period": "720"
+            },
+            {
+                "title": "",
+                "type": "line",
+                "period": "720"
+            }
+        ],
+        "chartsSeries": [
+            {
+                "chart": "1",
+                "id": "bosch-buderus-wp.0.system.sensors.temperatures.outdoor_t1",
+                "name": ""
+            },
+            {
+                "chart": "1",
+                "id": "bosch-buderus-wp.0.heatSources.actualSupplyTemperature",
+                "name": ""
+            },
+            {
+                "chart": "1",
+                "id": "bosch-buderus-wp.0.heatSources.dhw.cylinderTemperature",
+                "name": ""
+            },
+            {
+                "chart": "2",
+                "id": "bosch-buderus-wp.0.heatSources.hs1.refrigerant.compressorActualSpeed",
+                "name": ""
+            }
+        ]
     },
     "objects": [],
     "instanceObjects": [
