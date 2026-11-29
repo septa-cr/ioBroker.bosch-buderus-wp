@@ -154,6 +154,18 @@ Der Adapter kann eine Seite anbieten, die den Betriebszustand der Wärmepumpe (H
 - Das Schema ist für eine Wärmepumpe WLW186i/176i mit Inneneinheit TP70 gezeichnet. Bei anderen Anlagen können Werte fehlen oder falsch zugeordnet sein.
 - Die Sensornamen (T0, TC0, TC3 und so weiter) folgen dem Anlagenbeispiel von Buderus für die WLW186i/176i TP70. T0 (Vorlauf Heizung) und TC0 (Rücklauf) stimmen mit der Buderus-App überein; andere Zuordnungen, zum Beispiel TC1 (Vorlauf der Wärmepumpe, `signals.SRC.IntFlowTemp`) und die Lage der Fühler im Schema, sind vom Hersteller nicht bestätigt.
 
+### Verlaufsdiagramme (experimentell)
+
+Der Adapter kann den Verlauf von Werten (zum Beispiel die Temperaturen der letzten 12 Stunden) auf einer zweiten Seite zeigen. Der Adapter speichert die Werte **nicht selbst**: Die Seite liest sie aus einem History-Adapter, der schon installiert ist (InfluxDB, History oder SQL). Der Verlauf bleibt deshalb auch nach einem Neustart erhalten.
+
+- Wähle im Reiter **Verlaufsdiagramme** der Einstellungen die Verlaufsinstanz. Dort stellst du auch bis zu vier Diagramme ein (Titel, Linie oder Balken, Zeitraum beim Öffnen der Seite) und bis zu vier Datenpunkte pro Diagramm. Einige Beispiele sind schon eingetragen; ändere sie nach Wunsch und speichere.
+- **Der History-Adapter muss die Datenpunkte aufzeichnen.** Schalte die Aufzeichnung für jeden gewählten Datenpunkt selbst ein (Ansicht Objekte, Zahnrad beim Datenpunkt, dann deine Verlaufsinstanz). Der Adapter macht das nicht für dich. Nur aufgezeichnete Datenpunkte liefern Werte.
+- Empfohlene Einstellungen für jeden aufgezeichneten Datenpunkt (im selben Dialog): **Nur Änderungen aufzeichnen** einschalten und **trotzdem gleiche Werte aufzeichnen (Sekunden)** auf **300** setzen. Ohne die zweite Einstellung wird ein Wert, der sich nicht ändert, nicht noch einmal gespeichert, und die Linie im Diagramm kann unterbrochen aussehen. Die Blockzeit (zum Beispiel 60000 ms, höchstens ein Wert pro Minute) ist optional und nur für sehr schnell wechselnde Werte sinnvoll, zum Beispiel die Verdichterdrehzahl.
+- Beim Speichern der Einstellungen schreibt der Adapter den Datenpunkt `calculated.charts` (ein kurzer JSON-Text mit der Verlaufsinstanz, den Diagrammen sowie den Namen und Einheiten der Datenpunkte). Ohne Verlaufsinstanz wird er gelöscht.
+- Die Seite wird wie das Anlagenschema vom ioBroker-**Web-Adapter** ausgeliefert, und der Knopf **Verlaufsdiagramme öffnen** im selben Reiter öffnet sie (oder du öffnest `http://<IP des ioBrokers>:<Web-Port>/bosch-buderus-wp/charts.html` von Hand). Die Seite fragt den History-Adapter über den Web-Adapter (er braucht dafür den Web-Adapter ohne Anmeldung), nur solange sie geöffnet ist, und erneuert die Werte einmal pro Minute.
+- Auf der Seite wählst du den Zeitraum für alle Diagramme (10 Minuten bis 7 Tage) oder gibst einen freien Zeitraum ein („Eigener Zeitraum“) und schaltest jedes Diagramm zwischen Linie und Balken um. Balken zeigen den Durchschnitt pro Balken. Datenpunkte mit verschiedenen Einheiten in einem Diagramm bekommen rechts eine zweite Achse (höchstens zwei verschiedene Einheiten pro Diagramm). Das Erscheinungsbild (automatisch, hell oder dunkel) kommt aus dem Reiter **Anlagenschema**.
+- Die Seite fragt gemittelte Werte ab (etwa 300 Punkte pro Datenpunkt). Unterstützt der History-Adapter das nicht, werden die gespeicherten Werte verwendet.
+
 ## Hinweise zur Sicherheit
 
 - Das MX400 benutzt ein selbst signiertes Zertifikat. Der Adapter prüft das Zertifikat deshalb, wie vom Hersteller empfohlen, nur für diese eine Verbindung nicht. Die Daten werden trotzdem verschlüsselt übertragen. Benutze den Adapter nur in einem vertrauenswürdigen lokalen Netzwerk.
