@@ -144,11 +144,32 @@
 			}
 			/* on narrow screens the button stands in the header and the drawing fits the width of the screen */
 			@media (max-width: 899px) {
+				main {
+					padding: 4px 4px 24px;
+				}
+				.head {
+					gap: 2px 8px;
+				}
+				h1 {
+					font-size: 17px;
+				}
+				.pill {
+					padding: 2px 12px;
+					font-size: 14px;
+				}
+				.hint {
+					font-size: 12px;
+				}
 				.btn {
 					display: inline-block;
+					padding: 2px 10px;
+					font-size: 12px;
 				}
 				.svgbtn {
 					display: none;
+				}
+				.wrap {
+					flex: 1 1 100%;
 				}
 			}
 			/* on wide screens the drawing is scaled so that it fits into the height of the window */
@@ -519,6 +540,13 @@
 				}
 
 				var svg = document.getElementById('diagram');
+				// on narrow screens the legend is cut off so that the drawing can be shown larger
+				var narrowScreen = window.matchMedia('(max-width: 899px)');
+				function fitViewBox() {
+					svg.setAttribute('viewBox', narrowScreen.matches ? '56 108 958 1068' : '48 108 1184 1068');
+				}
+				fitViewBox();
+				narrowScreen.addEventListener('change', fitViewBox);
 				var sideTextNode = null;
 				var modeElement = document.getElementById('mode');
 				var hintElement = document.getElementById('hint');
