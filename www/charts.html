@@ -508,6 +508,10 @@
 					var st = (e < 1.5 ? 1 : e < 3 ? 2 : e < 7 ? 5 : 10) * step;
 					var a = Math.floor(min / st) * st;
 					var b = Math.ceil(max / st) * st;
+					if (b <= a) {
+						// All values are the same (for example always 0): give the axis a height
+						b = a + st;
+					}
 					var ticks = [];
 					for (var v = a; v <= b + st / 2; v += st) {
 						ticks.push(Math.round(v / st) * st);
@@ -1091,9 +1095,22 @@
 							});
 						});
 					} else {
-						var maxGap = card.raw ? Infinity : (span / POINTS) * 4;
 						data.forEach(function (pts, j) {
-							// Gaps (no recording) interrupt the line
+							// Gaps (no recording) interrupt the line. A gap is much longer than the usual distance of the
+							// recorded values (a history adapter that records only changes delivers a value every few
+							// minutes, not one per pixel), and at least 20 minutes.
+							var maxGap = Infinity;
+							if (!card.raw) {
+								var distances = [];
+								for (var di = 1; di < pts.length; di++) {
+									distances.push(pts[di][0] - pts[di - 1][0]);
+								}
+								distances.sort(function (a, b) {
+									return a - b;
+								});
+								var usual = distances.length ? distances[Math.floor(distances.length / 2)] : 0;
+								maxGap = Math.max((span / POINTS) * 4, usual * 4, 20 * 60000);
+							}
 							var segments = [];
 							var current = [];
 							pts.forEach(function (q, qi) {
