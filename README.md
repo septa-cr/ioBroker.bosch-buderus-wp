@@ -199,12 +199,12 @@ This adapter is a private project and is not affiliated with Bosch Thermotechnik
 
 ## Changelog
 
-### **WORK IN PROGRESS**
+### 0.3.0 (2026-11-29)
 
-- (septa-cr) New page with history charts (experimental): up to four charts with up to four data points each, as lines or bars, with a second axis for another unit, a choice of the period (10 minutes to 7 days or a free range) and the latest, minimum, maximum and average values; the values come from a history adapter (InfluxDB, History or SQL), which has to record the chosen data points; the new tab "History charts" in the settings holds the history instance, the charts and their data points, and the button **Open history charts** opens the page
-- (septa-cr) Plant diagram: on wide screens the button and the legend stand a little higher, so that the legend no longer reaches into the box of the indoor unit
-- (septa-cr) Plant diagram: on wide screens the button to show or hide the list of values stands above the legend in the drawing; on narrow screens (phone) the drawing uses the full width of the screen (the legend is left out there, the header and the button are smaller), so that it no longer has to be scrolled sideways and is easier to read, zooming with two fingers still works, and the note below the drawing is shorter and names the hydraulic scheme of the manufacturer as its source
-- (septa-cr) Plant diagram: the list of all values now stands to the right of the diagram, with a button to show or hide it, and its size follows the height of the window so that all values fit without scrolling; the note below the diagram no longer says that the reversed drawing while defrosting is an assumption
+- (septa-cr) History charts (experimental): new page with up to four charts (lines or bars) that read their values from a history adapter (InfluxDB, History or SQL); the new tab "History charts" in the settings holds the history instance, the charts and their data points, and the button "Open history charts" opens the page; period from 10 minutes to 7 days or a free range, second axis for another unit, latest, minimum, maximum and average values
+- (septa-cr) Plant diagram: the list of all values stands next to the diagram (a button shows or hides it), and on phones the diagram uses the full width of the screen (the legend is left out there, the header and the button are smaller, zooming still works)
+- (septa-cr) Plant diagram: the button and the legend stand a little higher and no longer reach into the box of the indoor unit; the note below the diagram names the hydraulic scheme of the manufacturer as its source
+- (septa-cr) Update of @iobroker/testing to 6.3.4; the integration test uses the latest stable js-controller until js-controller 8 is stable
 
 ### 0.2.2 (2026-11-28)
 
