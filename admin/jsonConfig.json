@@ -447,7 +447,7 @@
                             "type": "text",
                             "attr": "n",
                             "title": "No.",
-                            "width": "8%",
+                            "width": "6%",
                             "readOnly": true,
                             "default": ""
                         },
@@ -455,21 +455,21 @@
                             "type": "checkbox",
                             "attr": "active",
                             "title": "Active",
-                            "width": "12%",
+                            "width": "8%",
                             "default": true
                         },
                         {
                             "type": "text",
                             "attr": "title",
                             "title": "Title",
-                            "width": "30%",
+                            "width": "54%",
                             "default": ""
                         },
                         {
                             "type": "select",
                             "attr": "type",
                             "title": "Type",
-                            "width": "20%",
+                            "width": "14%",
                             "options": [
                                 {
                                     "label": "Line",
@@ -486,7 +486,7 @@
                             "type": "select",
                             "attr": "period",
                             "title": "Period when opened",
-                            "width": "30%",
+                            "width": "18%",
                             "options": [
                                 {
                                     "label": "10 minutes",
@@ -547,7 +547,7 @@
                             "type": "select",
                             "attr": "chart",
                             "title": "Chart",
-                            "width": "15%",
+                            "width": "10%",
                             "options": [
                                 {
                                     "label": "1",
@@ -572,7 +572,7 @@
                             "type": "text",
                             "attr": "name",
                             "title": "Display name (optional)",
-                            "width": "30%",
+                            "width": "35%",
                             "default": ""
                         }
                     ]
