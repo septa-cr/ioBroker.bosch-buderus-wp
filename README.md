@@ -190,6 +190,7 @@ This adapter is a private project and is not affiliated with Bosch Thermotechnik
 
 ### **WORK IN PROGRESS**
 
+- (septa-cr) Plant diagram: on wide screens the button to show or hide the list of values stands above the legend in the drawing; on narrow screens (phone) the drawing fits the width of the screen, so that it no longer has to be scrolled sideways, and the note below the drawing is shorter and names the hydraulic scheme of the manufacturer as its source
 - (septa-cr) Plant diagram: the list of all values now stands to the right of the diagram, with a button to show or hide it, and its size follows the height of the window so that all values fit without scrolling; the note below the diagram no longer says that the reversed drawing while defrosting is an assumption
 
 ### 0.2.2 (2026-11-28)
