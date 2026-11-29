@@ -200,6 +200,12 @@ This adapter is a private project and is not affiliated with Bosch Thermotechnik
 
 ## Changelog
 
+### 0.3.1 (2026-11-29)
+
+- (septa-cr) History charts: each chart has a fixed number (1-4) and an "Active" checkbox in the settings
+- (septa-cr) History charts: lines are now also drawn for short periods (10 minutes, 1 hour); fixed the axis for series with constant values
+- (septa-cr) Settings: one "Add data point" button instead of two plus signs, narrower table columns
+
 ### 0.3.0 (2026-11-29)
 
 - (septa-cr) History charts (experimental): new page with up to four charts (lines or bars) that read their values from a history adapter (InfluxDB, History or SQL); the new tab "History charts" in the settings holds the history instance, the charts and their data points, and the button "Open history charts" opens the page; period from 10 minutes to 7 days or a free range, second axis for another unit, latest, minimum, maximum and average values
