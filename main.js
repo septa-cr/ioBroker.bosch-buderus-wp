@@ -488,7 +488,7 @@ const MAX_CHART_SERIES = 4;
 
 /**
  * Builds the data for the history charts page from the settings. The page reads it from the data point
- * calculated.charts. Only charts with at least one data point are included.
+ * calculated.charts. Only active charts with at least one data point are included.
  *
  * @param {Record<string, any>} config - Adapter settings (chartsHistory, chartsList, chartsSeries)
  * @param {Map<string, { name?: string, unit?: string }>} infos - Name and unit of the chosen data points
@@ -502,6 +502,9 @@ function buildChartsData(config, infos, theme) {
 	/** @type {Array<Record<string, any>>} */
 	const charts = [];
 	rows.slice(0, MAX_CHARTS).forEach((/** @type {any} */ row, /** @type {number} */ index) => {
+		if (row?.active === false) {
+			return;
+		}
 		const series = points
 			.filter(
 				(/** @type {any} */ entry) =>
@@ -533,6 +536,29 @@ function buildChartsData(config, infos, theme) {
 		});
 	});
 	return { v: 1, theme, history, charts };
+}
+
+/**
+ * Completes the rows of the table of charts: the number of the chart (1 to 4, first column of the settings table) and
+ * the tick "active" (on) are added where they are missing, for example in settings that were saved by an older version.
+ *
+ * @param {unknown} rows - Rows of the table of charts (chartsList)
+ * @returns {Array<Record<string, any>> | null} Completed rows, or null if nothing has to change
+ */
+function completeChartRows(rows) {
+	if (!Array.isArray(rows) || !rows.length || rows.length > MAX_CHARTS) {
+		return null;
+	}
+	let changed = false;
+	const result = rows.map((/** @type {any} */ row, /** @type {number} */ index) => {
+		const entry = row && typeof row === 'object' ? row : {};
+		if (String(entry.n) === String(index + 1) && typeof entry.active === 'boolean') {
+			return entry;
+		}
+		changed = true;
+		return { ...entry, n: String(index + 1), active: typeof entry.active === 'boolean' ? entry.active : true };
+	});
+	return changed ? result : null;
 }
 
 /**
@@ -1148,6 +1174,25 @@ class BoschBuderusWp extends utils.Adapter {
 			'string',
 			'json',
 		);
+	}
+
+	/**
+	 * Writes the numbers and the ticks "active" of the charts into the settings if an older version saved them without.
+	 * The instance restarts once, because it changed its own settings.
+	 */
+	async ensureChartRows() {
+		const rows = completeChartRows(this.config.chartsList);
+		if (!rows) {
+			return;
+		}
+		try {
+			await this.extendForeignObjectAsync(
+				`system.adapter.${this.namespace}`,
+				/** @type {any} */ ({ native: { chartsList: rows } }),
+			);
+		} catch (error) {
+			this.log.debug(`The settings of the charts could not be completed: ${error.message}`);
+		}
 	}
 
 	/**
@@ -1767,6 +1812,7 @@ class BoschBuderusWp extends utils.Adapter {
 			await this.delObjectAsync('calculated.schema');
 		}
 		// History charts: settings for the page (only present if a history instance and data points are chosen)
+		await this.ensureChartRows();
 		await this.writeCharts();
 		await this.setConnected(false);
 
@@ -1836,6 +1882,7 @@ if (require.main !== module) {
 			buildSchemaData,
 			buildDiagramUrl,
 			buildChartsData,
+			completeChartRows,
 			SCHEMA_VALUES,
 			flatten,
 			allowedValues,

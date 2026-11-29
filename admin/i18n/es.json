@@ -48,6 +48,8 @@
     "History instance": "Instancia de historial",
     "Only data points with recording switched on deliver values. If a chart stays empty, check the recording of its data points.": "Solo los puntos de datos con el registro activado proporcionan valores. Si un gráfico queda vacío, comprueba el registro de sus puntos de datos.",
     "Charts": "Gráficos",
+    "No.": "N.º",
+    "Active": "Activo",
     "Title": "Título",
     "Type": "Tipo",
     "Line": "Línea",
@@ -64,6 +66,6 @@
     "Chart": "Gráfico",
     "Add data point": "Añadir punto de datos",
     "Display name (optional)": "Nombre mostrado (opcional)",
-    "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Un gráfico se muestra si tiene asignado al menos un punto de datos. El periodo también se puede cambiar en la propia página de gráficos.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Un gráfico se muestra si está activo y tiene asignado al menos un punto de datos. El periodo también se puede cambiar en la propia página de gráficos.",
     "Open history charts": "Abrir gráficos de historial"
 }

@@ -750,6 +750,73 @@ describe('Anlagenschema', () => {
 			expect(h.buildChartsData(undefined, new Map(), 'auto').history).to.equal('');
 		});
 
+		it('ergänzt Nummer und Haken "aktiv" der Diagramme nur, wenn sie fehlen', () => {
+			const rows = [
+				{ title: 'A', type: 'line', period: '60' },
+				{ title: 'B', type: 'bar', period: '720', active: false },
+			];
+			const fixed = h.completeChartRows(rows);
+			expect(fixed.map(r => r.n)).to.deep.equal(['1', '2']);
+			// missing ticks count as active, a tick that was switched off stays off
+			expect(fixed.map(r => r.active)).to.deep.equal([true, false]);
+			// the other settings stay as they are
+			expect(fixed[1]).to.deep.equal({ title: 'B', type: 'bar', period: '720', active: false, n: '2' });
+			// the given rows are not changed
+			expect(rows[0].n).to.equal(undefined);
+			expect(rows[0].active).to.equal(undefined);
+			// nothing to do if both are there; a wrong number is corrected, a missing tick is added
+			expect(h.completeChartRows(fixed)).to.equal(null);
+			expect(
+				h.completeChartRows([
+					{ n: '1', active: true },
+					{ n: '2', active: false },
+				]),
+			).to.equal(null);
+			expect(
+				h
+					.completeChartRows([
+						{ n: '2', active: true },
+						{ n: '2', active: true },
+					])
+					.map(r => r.n),
+			).to.deep.equal(['1', '2']);
+			expect(h.completeChartRows([{ n: '1' }])[0].active).to.equal(true);
+		});
+
+		it('lässt Einstellungen ohne gültige Tabelle der Diagramme unverändert', () => {
+			expect(h.completeChartRows(undefined)).to.equal(null);
+			expect(h.completeChartRows('x')).to.equal(null);
+			expect(h.completeChartRows([])).to.equal(null);
+			// more rows than charts: not touched
+			expect(h.completeChartRows([{}, {}, {}, {}, {}])).to.equal(null);
+			// a row that is not an object gets an object with the number and the tick
+			expect(h.completeChartRows([null])[0]).to.deep.equal({ n: '1', active: true });
+		});
+
+		it('zeigt abgeschaltete Diagramme nicht an und behält die Nummern der übrigen', () => {
+			const chartsSeries = [
+				{ chart: '1', id: 'bosch-buderus-wp.0.a' },
+				{ chart: '2', id: 'bosch-buderus-wp.0.b' },
+				{ chart: '3', id: 'bosch-buderus-wp.0.c' },
+			];
+			const data = h.buildChartsData(
+				{
+					chartsHistory: 'history.0',
+					chartsList: [
+						{ title: 'A', type: 'line', period: '60', active: true },
+						{ title: 'B', type: 'line', period: '60', active: false },
+						{ title: 'C', type: 'line', period: '60' },
+					],
+					chartsSeries,
+				},
+				new Map(),
+				'auto',
+			);
+			// B is off, C has no tick (older settings) and counts as active; the data points keep their chart
+			expect(data.charts.map(c => c.n)).to.deep.equal([1, 3]);
+			expect(data.charts[1].series[0].id).to.equal('bosch-buderus-wp.0.c');
+		});
+
 		it('meldet ohne Status den Zustand unknown', () => {
 			const data = h.buildSchemaData(new Map());
 			expect(data.mode).to.equal('unknown');
@@ -976,6 +1043,14 @@ describe('Dateien des Adapters', () => {
 		expect(tab.items.chartsSeries.type).to.equal('table');
 		// four charts, each with a known type and period
 		expect(ioPackage.native.chartsList.length).to.equal(4);
+		// the first column shows the number of the chart (read only), the rows of the default settings are numbered
+		const first = tab.items.chartsList.items[0];
+		expect(first.attr).to.equal('n');
+		expect(first.readOnly).to.equal(true);
+		expect(tab.items.chartsList.items[1].attr).to.equal('active');
+		expect(tab.items.chartsList.items[1].type).to.equal('checkbox');
+		expect(ioPackage.native.chartsList.map(row => row.n)).to.deep.equal(['1', '2', '3', '4']);
+		expect(ioPackage.native.chartsList.every(row => row.active === true)).to.equal(true);
 		const periods = tab.items.chartsList.items.find(c => c.attr === 'period').options.map(o => o.value);
 		ioPackage.native.chartsList.forEach(row => {
 			expect(['line', 'bar'].includes(row.type)).to.equal(true);

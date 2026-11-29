@@ -187,21 +187,29 @@
         "chartsHistory": "",
         "chartsList": [
             {
+                "n": "1",
+                "active": true,
                 "title": "Temperatures",
                 "type": "line",
                 "period": "720"
             },
             {
+                "n": "2",
+                "active": true,
                 "title": "Compressor",
                 "type": "line",
                 "period": "720"
             },
             {
+                "n": "3",
+                "active": true,
                 "title": "",
                 "type": "line",
                 "period": "720"
             },
             {
+                "n": "4",
+                "active": true,
                 "title": "",
                 "type": "line",
                 "period": "720"

@@ -445,16 +445,31 @@
                     "items": [
                         {
                             "type": "text",
+                            "attr": "n",
+                            "title": "No.",
+                            "width": "8%",
+                            "readOnly": true,
+                            "default": ""
+                        },
+                        {
+                            "type": "checkbox",
+                            "attr": "active",
+                            "title": "Active",
+                            "width": "12%",
+                            "default": true
+                        },
+                        {
+                            "type": "text",
                             "attr": "title",
                             "title": "Title",
-                            "width": "40%",
+                            "width": "30%",
                             "default": ""
                         },
                         {
                             "type": "select",
                             "attr": "type",
                             "title": "Type",
-                            "width": "25%",
+                            "width": "20%",
                             "options": [
                                 {
                                     "label": "Line",
@@ -471,7 +486,7 @@
                             "type": "select",
                             "attr": "period",
                             "title": "Period when opened",
-                            "width": "35%",
+                            "width": "30%",
                             "options": [
                                 {
                                     "label": "10 minutes",
@@ -564,7 +579,7 @@
                 },
                 "_chartsNote": {
                     "type": "staticText",
-                    "text": "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.",
+                    "text": "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,

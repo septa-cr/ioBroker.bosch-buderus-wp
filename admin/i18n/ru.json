@@ -48,6 +48,8 @@
     "History instance": "Экземпляр истории",
     "Only data points with recording switched on deliver values. If a chart stays empty, check the recording of its data points.": "Значения выдают только точки данных с включённой записью. Если диаграмма остаётся пустой, проверьте запись её точек данных.",
     "Charts": "Диаграммы",
+    "No.": "№",
+    "Active": "Активен",
     "Title": "Название",
     "Type": "Тип",
     "Line": "Линия",
@@ -64,6 +66,6 @@
     "Chart": "Диаграмма",
     "Add data point": "Добавить точку данных",
     "Display name (optional)": "Отображаемое имя (необязательно)",
-    "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Диаграмма отображается, если ей назначена хотя бы одна точка данных. Период можно изменить и на самой странице диаграмм.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Диаграмма отображается, если она включена и ей назначена хотя бы одна точка данных. Период можно изменить и на самой странице диаграмм.",
     "Open history charts": "Открыть диаграммы истории"
 }

@@ -48,6 +48,8 @@
     "History instance": "History-Instanz",
     "Only data points with recording switched on deliver values. If a chart stays empty, check the recording of its data points.": "Nur Datenpunkte mit eingeschalteter Aufzeichnung liefern Werte. Bleibt ein Diagramm leer, prüfe die Aufzeichnung seiner Datenpunkte.",
     "Charts": "Diagramme",
+    "No.": "Nr.",
+    "Active": "Aktiv",
     "Title": "Titel",
     "Type": "Art",
     "Line": "Linie",
@@ -64,6 +66,6 @@
     "Chart": "Diagramm",
     "Add data point": "Datenpunkt hinzufügen",
     "Display name (optional)": "Anzeigename (optional)",
-    "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Ein Diagramm wird angezeigt, wenn ihm mindestens ein Datenpunkt zugeordnet ist. Den Zeitraum kannst du auch auf der Diagrammseite selbst ändern.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Ein Diagramm wird angezeigt, wenn es aktiv ist und ihm mindestens ein Datenpunkt zugeordnet ist. Den Zeitraum kannst du auch auf der Diagrammseite selbst ändern.",
     "Open history charts": "Verlaufsdiagramme öffnen"
 }

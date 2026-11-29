@@ -48,6 +48,8 @@
     "History instance": "Geschiedenisinstantie",
     "Only data points with recording switched on deliver values. If a chart stays empty, check the recording of its data points.": "Alleen gegevenspunten met ingeschakelde registratie leveren waarden. Blijft een grafiek leeg, controleer dan de registratie van de bijbehorende gegevenspunten.",
     "Charts": "Grafieken",
+    "No.": "Nr.",
+    "Active": "Actief",
     "Title": "Titel",
     "Type": "Type",
     "Line": "Lijn",
@@ -64,6 +66,6 @@
     "Chart": "Grafiek",
     "Add data point": "Gegevenspunt toevoegen",
     "Display name (optional)": "Weergavenaam (optioneel)",
-    "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Een grafiek wordt getoond als er minstens één gegevenspunt aan is toegewezen. De periode kun je ook op de grafiekpagina zelf wijzigen.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Een grafiek wordt getoond als deze actief is en er minstens één gegevenspunt aan is toegewezen. De periode kun je ook op de grafiekpagina zelf wijzigen.",
     "Open history charts": "Verloopgrafieken openen"
 }

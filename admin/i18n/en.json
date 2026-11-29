@@ -48,6 +48,8 @@
     "History instance": "History instance",
     "Only data points with recording switched on deliver values. If a chart stays empty, check the recording of its data points.": "Only data points with recording switched on deliver values. If a chart stays empty, check the recording of its data points.",
     "Charts": "Charts",
+    "No.": "No.",
+    "Active": "Active",
     "Title": "Title",
     "Type": "Type",
     "Line": "Line",
@@ -64,6 +66,6 @@
     "Chart": "Chart",
     "Add data point": "Add data point",
     "Display name (optional)": "Display name (optional)",
-    "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.",
     "Open history charts": "Open history charts"
 }

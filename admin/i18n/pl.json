@@ -48,6 +48,8 @@
     "History instance": "Instancja historii",
     "Only data points with recording switched on deliver values. If a chart stays empty, check the recording of its data points.": "Wartości dostarczają tylko punkty danych z włączonym zapisem. Jeśli wykres pozostaje pusty, sprawdź zapis jego punktów danych.",
     "Charts": "Wykresy",
+    "No.": "Nr",
+    "Active": "Aktywny",
     "Title": "Tytuł",
     "Type": "Typ",
     "Line": "Linia",
@@ -64,6 +66,6 @@
     "Chart": "Wykres",
     "Add data point": "Dodaj punkt danych",
     "Display name (optional)": "Wyświetlana nazwa (opcjonalnie)",
-    "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Wykres jest wyświetlany, jeśli przypisano do niego co najmniej jeden punkt danych. Okres można też zmienić na samej stronie wykresów.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Wykres jest wyświetlany, jeśli jest aktywny i przypisano do niego co najmniej jeden punkt danych. Okres można też zmienić na samej stronie wykresów.",
     "Open history charts": "Otwórz wykresy historii"
 }
