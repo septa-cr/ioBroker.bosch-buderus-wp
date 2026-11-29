@@ -434,6 +434,7 @@
 						'Keine Werte in diesem Zeitraum. Ist die Aufzeichnung für die Datenpunkte eingeschaltet?',
 					],
 					failed: ['The history could not be read.', 'Der Verlauf konnte nicht gelesen werden.'],
+					noValues: ['no values', 'keine Werte'],
 					errOrder: ['"From" must be before "To".', '„Von“ muss vor „Bis“ liegen.'],
 					errMin: ['At least one minute.', 'Mindestens eine Minute.'],
 					linesLabel: ['Chart type', 'Diagrammtyp'],
@@ -926,8 +927,10 @@
 							mn = 0;
 							mx = 1;
 						}
-						if (bars) {
-							mn = Math.min(0, mn);
+						// The axis starts at 0 for bars and for all values except temperatures (a temperature axis from 0
+						// would waste the space)
+						if (bars || (mn > 0 && !/^°[CF]$/.test(u) && u !== 'K')) {
+							mn = 0;
 						}
 						ny[a] = nice(mn, mx, 4);
 					});
@@ -1009,9 +1012,17 @@
 					for (var tt = first; tt <= end; tt += st * 60000) {
 						var x = X(tt);
 						mk('line', { x1: x, x2: x, y1: T + ph, y2: T + ph + 4, stroke: 'var(--line)' }, svg);
+						// The last label is moved inwards so that it is not cut off at the right edge
+						var atEdge = x > W - R - 16;
 						var lbl = mk(
 							'text',
-							{ x: x, y: H - 6, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)' },
+							{
+								x: atEdge ? W - 2 : x,
+								y: H - 6,
+								'text-anchor': atEdge ? 'end' : 'middle',
+								'font-size': 11,
+								fill: 'var(--muted)',
+							},
 							svg,
 						);
 						lbl.textContent = fmtAxisTime(tt, minutes);
@@ -1170,6 +1181,10 @@
 							var b = document.createElement('b');
 							b.textContent = fmtNum(pts[pts.length - 1][1]) + (s.unit ? ' ' + s.unit : '');
 							e.appendChild(b);
+						} else {
+							var none = document.createElement('i');
+							none.textContent = t(TEXT.noValues);
+							e.appendChild(none);
 						}
 						card.legend.appendChild(e);
 						if (def.series.length === 1 && pts.length) {

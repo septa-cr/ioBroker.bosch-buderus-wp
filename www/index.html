@@ -1086,8 +1086,8 @@
 
 					// button above the legend (wide screens): show or hide the list of values
 					var sideButton = el('g', { class: 'svgbtn', role: 'button', tabindex: '0' }, g);
-					el('rect', { x: 1016, y: 112, width: 168, height: 28, rx: 14 }, sideButton);
-					sideTextNode = el('text', { x: 1100, y: 131, 'text-anchor': 'middle' }, sideButton);
+					el('rect', { x: 1016, y: 110, width: 168, height: 26, rx: 13 }, sideButton);
+					sideTextNode = el('text', { x: 1100, y: 128, 'text-anchor': 'middle' }, sideButton);
 					sideTextNode.textContent = sideLabel();
 					sideButton.addEventListener('click', toggleSide);
 					sideButton.addEventListener('keydown', function (event) {
@@ -1098,11 +1098,11 @@
 					});
 
 					// legend
-					label(1016, 174, [t(['Legend', 'Legende'])], 'start', 'big', true);
+					label(1016, 160, [t(['Legend', 'Legende'])], 'start', 'big', true);
 					var legend = [
-						['hot', t(['warm / flow', 'warm / Vorlauf']), 208],
-						['cold', t(['cold / return', 'kalt / Rücklauf']), 232],
-						['off', t(['not active', 'gerade nicht aktiv']), 256],
+						['hot', t(['warm / flow', 'warm / Vorlauf']), 186],
+						['cold', t(['cold / return', 'kalt / Rücklauf']), 208],
+						['off', t(['not active', 'gerade nicht aktiv']), 230],
 					];
 					legend.forEach(function (item) {
 						el('path', { d: 'M 1016 ' + item[2] + ' H 1040', class: 'pipe ' + item[0] }, g);
@@ -1125,11 +1125,11 @@
 						'TW1 ' + t(['hot water cylinder', 'Warmwasserspeicher']),
 						'T1 ' + t(['outdoor temperature', 'Außentemperatur']),
 					].forEach(function (line, i) {
-						label(1016, 282 + i * 16, [line], 'start', 'small');
+						label(1016, 254 + i * 15, [line], 'start', 'small');
 					});
 					label(
 						1016,
-						532,
+						482,
 						[t(['Crossing = no connection', 'Kreuzung = keine Verbindung'])],
 						'start',
 						'small muted',
