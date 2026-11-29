@@ -509,6 +509,7 @@
                 "chartsSeries": {
                     "type": "table",
                     "label": "Data points",
+                    "showSecondAddAt": 1000,
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
@@ -516,6 +517,17 @@
                     "lg": 12,
                     "xl": 12,
                     "items": [
+                        {
+                            "type": "objectId",
+                            "attr": "id",
+                            "title": "Add data point",
+                            "width": "55%",
+                            "customFilter": {
+                                "common": {
+                                    "custom": "_dataSources"
+                                }
+                            }
+                        },
                         {
                             "type": "select",
                             "attr": "chart",
@@ -540,17 +552,6 @@
                                 }
                             ],
                             "default": "1"
-                        },
-                        {
-                            "type": "objectId",
-                            "attr": "id",
-                            "title": "Data point",
-                            "width": "55%",
-                            "customFilter": {
-                                "common": {
-                                    "custom": "_dataSources"
-                                }
-                            }
                         },
                         {
                             "type": "text",

@@ -62,7 +62,7 @@
     "7 days": "7 Tage",
     "Data points": "Datenpunkte",
     "Chart": "Diagramm",
-    "Data point": "Datenpunkt",
+    "Add data point": "Datenpunkt hinzufügen",
     "Display name (optional)": "Anzeigename (optional)",
     "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Ein Diagramm wird angezeigt, wenn ihm mindestens ein Datenpunkt zugeordnet ist. Den Zeitraum kannst du auch auf der Diagrammseite selbst ändern.",
     "Open history charts": "Verlaufsdiagramme öffnen"

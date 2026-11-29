@@ -62,7 +62,7 @@
     "7 days": "7 дней",
     "Data points": "Точки данных",
     "Chart": "Диаграмма",
-    "Data point": "Точка данных",
+    "Add data point": "Добавить точку данных",
     "Display name (optional)": "Отображаемое имя (необязательно)",
     "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Диаграмма отображается, если ей назначена хотя бы одна точка данных. Период можно изменить и на самой странице диаграмм.",
     "Open history charts": "Открыть диаграммы истории"
