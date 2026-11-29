@@ -64,5 +64,6 @@
     "Chart": "Graphique",
     "Data point": "Point de données",
     "Display name (optional)": "Nom affiché (facultatif)",
-    "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Un graphique est affiché si au moins un point de données lui est attribué. La période peut aussi être modifiée sur la page des graphiques elle-même."
+    "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Un graphique est affiché si au moins un point de données lui est attribué. La période peut aussi être modifiée sur la page des graphiques elle-même.",
+    "Open history charts": "Ouvrir les graphiques d'historique"
 }

@@ -481,16 +481,71 @@ function buildSchemaData(latest, theme, animation) {
 	};
 }
 
+/** Periods (minutes) that can be chosen for a chart, and the limits of the charts page */
+const CHART_PERIODS = [10, 60, 360, 720, 1440, 2880, 10080];
+const MAX_CHARTS = 4;
+const MAX_CHART_SERIES = 4;
+
 /**
- * Builds the address of the plant diagram page from the settings of a web adapter instance and the network
- * interfaces of the host.
+ * Builds the data for the history charts page from the settings. The page reads it from the data point
+ * calculated.charts. Only charts with at least one data point are included.
+ *
+ * @param {Record<string, any>} config - Adapter settings (chartsHistory, chartsList, chartsSeries)
+ * @param {Map<string, { name?: string, unit?: string }>} infos - Name and unit of the chosen data points
+ * @param {string} theme - Appearance of the pages ('auto', 'light' or 'dark')
+ * @returns {{ v: number, theme: string, history: string, charts: Array<Record<string, any>> }} Data for the page
+ */
+function buildChartsData(config, infos, theme) {
+	const history = typeof config?.chartsHistory === 'string' ? config.chartsHistory.trim() : '';
+	const rows = Array.isArray(config?.chartsList) ? config.chartsList : [];
+	const points = Array.isArray(config?.chartsSeries) ? config.chartsSeries : [];
+	/** @type {Array<Record<string, any>>} */
+	const charts = [];
+	rows.slice(0, MAX_CHARTS).forEach((/** @type {any} */ row, /** @type {number} */ index) => {
+		const series = points
+			.filter(
+				(/** @type {any} */ entry) =>
+					String(entry?.chart) === String(index + 1) &&
+					typeof entry?.id === 'string' &&
+					entry.id.trim() !== '',
+			)
+			.slice(0, MAX_CHART_SERIES)
+			.map((/** @type {any} */ entry) => {
+				const id = entry.id.trim();
+				const info = infos.get(id);
+				const own = typeof entry.name === 'string' ? entry.name.trim() : '';
+				return {
+					id,
+					name: own || info?.name || id.split('.').pop() || id,
+					unit: info?.unit ?? '',
+				};
+			});
+		if (!series.length) {
+			return;
+		}
+		const period = Number(row?.period);
+		charts.push({
+			n: index + 1,
+			title: typeof row?.title === 'string' ? row.title.trim() : '',
+			type: row?.type === 'bar' ? 'bar' : 'line',
+			period: CHART_PERIODS.includes(period) ? period : 720,
+			series,
+		});
+	});
+	return { v: 1, theme, history, charts };
+}
+
+/**
+ * Builds the address of a page of this adapter (plant diagram or history charts) from the settings of a web adapter
+ * instance and the network interfaces of the host.
  *
  * @param {{ port?: number | string, secure?: boolean, bind?: string } | undefined} web - Settings of the web instance
  * @param {Record<string, any> | undefined} interfaces - Network interfaces of the host (as in os.networkInterfaces())
  * @param {number} instance - Number of this adapter instance
+ * @param {string} [page] - 'index.html' (plant diagram, default) or 'charts.html' (history charts)
  * @returns {string | null} Address, or null if it cannot be determined
  */
-function buildDiagramUrl(web, interfaces, instance) {
+function buildDiagramUrl(web, interfaces, instance, page = 'index.html') {
 	const port = Number(web?.port);
 	if (!Number.isInteger(port) || port < 1 || port > 65535) {
 		return null;
@@ -525,7 +580,7 @@ function buildDiagramUrl(web, interfaces, instance) {
 	if (!host) {
 		return null;
 	}
-	return `${web?.secure === true ? 'https' : 'http'}://${host}:${port}/bosch-buderus-wp/index.html?instance=${instance}`;
+	return `${web?.secure === true ? 'https' : 'http'}://${host}:${port}/bosch-buderus-wp/${page === 'charts.html' ? 'charts.html' : 'index.html'}?instance=${instance}`;
 }
 
 /** Fields that only contain additional information about the API and are not measured values */
@@ -1096,6 +1151,44 @@ class BoschBuderusWp extends utils.Adapter {
 	}
 
 	/**
+	 * Writes the settings for the history charts page (data point calculated.charts) once at the start. The names and
+	 * units of the chosen data points are read from their objects. Without a history instance or data points the data
+	 * point is removed.
+	 */
+	async writeCharts() {
+		const id = 'calculated.charts';
+		try {
+			/** @type {Map<string, { name?: string, unit?: string }>} */
+			const infos = new Map();
+			const ids = new Set(
+				(Array.isArray(this.config.chartsSeries) ? this.config.chartsSeries : [])
+					.map((/** @type {any} */ row) => (typeof row?.id === 'string' ? row.id.trim() : ''))
+					.filter((/** @type {string} */ entry) => entry !== ''),
+			);
+			const system = await this.getForeignObjectAsync('system.config');
+			const language = system?.common?.language ?? 'en';
+			for (const objectId of ids) {
+				const object = await this.getForeignObjectAsync(objectId);
+				const common = /** @type {any} */ (object?.common);
+				const name = common?.name;
+				infos.set(objectId, {
+					name: typeof name === 'string' ? name : (name?.[language] ?? name?.en ?? undefined),
+					unit: typeof common?.unit === 'string' ? common.unit : '',
+				});
+			}
+			const data = buildChartsData(this.config, infos, this.schemaTheme);
+			if (data.history && data.charts.length) {
+				await this.setValue(id, names.calculated.charts, JSON.stringify(data), 'string', 'json');
+			} else if (await this.getObjectAsync(id)) {
+				await this.delObjectAsync(id);
+				this.knownStates.delete(id);
+			}
+		} catch (error) {
+			this.log.warn(`The data for the history charts could not be written: ${error.message}`);
+		}
+	}
+
+	/**
 	 * Remembers for the diagnosis report whether a path has a name and whether texts exist for its fixed values.
 	 * Measured values are not stored, only single device properties (see DIAGNOSIS_VALUES).
 	 *
@@ -1487,11 +1580,13 @@ class BoschBuderusWp extends utils.Adapter {
 	}
 
 	/**
-	 * Finds the address of the plant diagram page (served by the first enabled web adapter instance).
+	 * Finds the address of the plant diagram page or the history charts page (served by the first enabled web adapter
+	 * instance).
 	 *
+	 * @param {string} [page] - 'index.html' (plant diagram, default) or 'charts.html' (history charts)
 	 * @returns {Promise<{ openUrl: string, window: string } | { error: string }>} Address to open, or an error text
 	 */
-	async diagramLink() {
+	async diagramLink(page = 'index.html') {
 		try {
 			const view = await this.getObjectViewAsync('system', 'instance', {
 				startkey: 'system.adapter.web.',
@@ -1508,13 +1603,17 @@ class BoschBuderusWp extends utils.Adapter {
 				row.value.native,
 				hostObject?.native?.hardware?.networkInterfaces,
 				this.instance ?? 0,
+				page,
 			);
 			if (!url) {
 				return {
 					error: 'The address could not be determined. Please open the page by hand (see the text above).',
 				};
 			}
-			return { openUrl: url, window: 'bosch-buderus-wp-diagram' };
+			return {
+				openUrl: url,
+				window: page === 'charts.html' ? 'bosch-buderus-wp-charts' : 'bosch-buderus-wp-diagram',
+			};
 		} catch (error) {
 			this.log.debug(`Address of the plant diagram failed: ${error.message}`);
 			return { error: 'The address could not be determined. Please open the page by hand (see the text above).' };
@@ -1535,6 +1634,8 @@ class BoschBuderusWp extends utils.Adapter {
 			response = await this.requestToken(obj.message);
 		} else if (obj.command === 'openDiagram') {
 			response = await this.diagramLink();
+		} else if (obj.command === 'openCharts') {
+			response = await this.diagramLink('charts.html');
 		} else if (obj.command === 'rescan') {
 			this.rescanRequested = true;
 			response = { result: 'The search for resources will start with the next query cycle.' };
@@ -1665,6 +1766,8 @@ class BoschBuderusWp extends utils.Adapter {
 		if (!this.schemaEnabled && (await this.getObjectAsync('calculated.schema'))) {
 			await this.delObjectAsync('calculated.schema');
 		}
+		// History charts: settings for the page (only present if a history instance and data points are chosen)
+		await this.writeCharts();
 		await this.setConnected(false);
 
 		if (!this.config.ip || !this.config.token) {
@@ -1732,6 +1835,7 @@ if (require.main !== module) {
 			deriveMode,
 			buildSchemaData,
 			buildDiagramUrl,
+			buildChartsData,
 			SCHEMA_VALUES,
 			flatten,
 			allowedValues,

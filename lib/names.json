@@ -7103,6 +7103,19 @@
 			"pl": "Dane do schematu instalacji",
 			"uk": "Дані для схеми установки",
 			"zh-cn": "系统示意图数据"
+		},
+		"charts": {
+			"en": "Data for the history charts",
+			"de": "Daten für die Verlaufsdiagramme",
+			"ru": "Данные для диаграмм истории",
+			"pt": "Dados para os gráficos de histórico",
+			"nl": "Gegevens voor de verloopgrafieken",
+			"fr": "Données pour les graphiques d'historique",
+			"it": "Dati per i grafici dello storico",
+			"es": "Datos para los gráficos de historial",
+			"pl": "Dane do wykresów historii",
+			"uk": "Дані для діаграм історії",
+			"zh-cn": "历史图表数据"
 		}
 	}
 }

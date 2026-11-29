@@ -408,6 +408,20 @@
                     "lg": 4,
                     "xl": 4
                 },
+                "_openCharts": {
+                    "type": "sendTo",
+                    "label": "Open history charts",
+                    "command": "openCharts",
+                    "openUrl": true,
+                    "window": "bosch-buderus-wp-charts",
+                    "variant": "contained",
+                    "disabled": "!data.chartsHistory",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
                 "_chartsHint": {
                     "type": "staticText",
                     "text": "Only data points with recording switched on deliver values. If a chart stays empty, check the recording of its data points.",

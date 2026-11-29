@@ -64,5 +64,6 @@
     "Chart": "Діаграма",
     "Data point": "Точка даних",
     "Display name (optional)": "Відображувана назва (необов’язково)",
-    "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Діаграма відображається, якщо їй призначено принаймні одну точку даних. Період також можна змінити на самій сторінці діаграм."
+    "A chart is shown if at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Діаграма відображається, якщо їй призначено принаймні одну точку даних. Період також можна змінити на самій сторінці діаграм.",
+    "Open history charts": "Відкрити діаграми історії"
 }

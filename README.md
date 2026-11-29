@@ -164,6 +164,17 @@ The adapter can offer a page that shows the operating state of the heat pump (he
 - The diagram is drawn for a heat pump WLW186i/176i with indoor unit TP70. With other systems values may be missing or wrongly assigned.
 - The sensor names (T0, TC0, TC3 and so on) follow the Buderus example scheme for the WLW186i/176i TP70. T0 (heating flow) and TC0 (return) match the Buderus app; other assignments, for example TC1 (flow of the heat pump, `signals.SRC.IntFlowTemp`) and the position of the sensors in the scheme, are not confirmed by the manufacturer.
 
+### History charts (experimental)
+
+The adapter can show the course of values over time (for example the temperatures of the last 12 hours) on a second page. The adapter does **not** store the values itself: the page reads them from a history adapter that is already installed (InfluxDB, History or SQL). So the history of the values also survives a restart.
+
+- Choose the history instance in the adapter settings, tab **History charts**. There you also set up to four charts (title, line or bars, period when the page is opened) and up to four data points per chart. Some examples are filled in; change them as you like and save.
+- **The history adapter has to record the data points.** Switch the recording on for each chosen data point yourself (Objects view, gear symbol of the data point, then your history instance). The adapter does not do this for you. Only recorded data points deliver values.
+- When the settings are saved, the adapter writes the data point `calculated.charts` (a short JSON text with the history instance, the charts, the names and the units of the data points). Without a history instance it is deleted.
+- The page is delivered by the ioBroker **web adapter**, like the plant diagram, and the button **Open history charts** in the same tab opens it (or open `http://<IP of ioBroker>:<web port>/bosch-buderus-wp/charts.html` by hand). The page asks the history adapter through the web adapter (it needs the web adapter without a login), only while it is open, and renews the values once a minute.
+- On the page you can choose the period for all charts (10 minutes to 7 days) or enter a free range ("Custom range"), and switch each chart between line and bars. Bars show the average per bar. Data points with different units in one chart get a second axis on the right side (at most two different units per chart). The appearance (automatic, light or dark) is taken from the tab **Plant diagram**.
+- The page asks for averaged values (about 300 points per data point). If the history adapter does not support this, the stored values are used instead.
+
 ## Security notes
 
 - The MX400 uses a self-signed certificate. As recommended by the manufacturer, the adapter therefore does not verify the certificate for this connection only. The data is still transmitted encrypted. Use the adapter only in a trusted local network.
@@ -190,7 +201,7 @@ This adapter is a private project and is not affiliated with Bosch Thermotechnik
 
 ### **WORK IN PROGRESS**
 
-- (septa-cr) New tab "History charts" in the settings (first step, the charts page itself follows): choose the history instance (InfluxDB, History or SQL), up to four charts with title, type (line or bar) and period, and the data points of each chart; recording has to be switched on for every data point in the history adapter
+- (septa-cr) New page with history charts (experimental): up to four charts with up to four data points each, as lines or bars, with a second axis for another unit, a choice of the period (10 minutes to 7 days or a free range) and the latest, minimum, maximum and average values; the values come from a history adapter (InfluxDB, History or SQL), which has to record the chosen data points; the new tab "History charts" in the settings holds the history instance, the charts and their data points, and the button **Open history charts** opens the page
 - (septa-cr) Plant diagram: on wide screens the button to show or hide the list of values stands above the legend in the drawing; on narrow screens (phone) the drawing uses the full width of the screen (the legend is left out there, the header and the button are smaller), so that it no longer has to be scrolled sideways and is easier to read, zooming with two fingers still works, and the note below the drawing is shorter and names the hydraulic scheme of the manufacturer as its source
 - (septa-cr) Plant diagram: the list of all values now stands to the right of the diagram, with a button to show or hide it, and its size follows the height of the window so that all values fit without scrolling; the note below the diagram no longer says that the reversed drawing while defrosting is an assumption
 

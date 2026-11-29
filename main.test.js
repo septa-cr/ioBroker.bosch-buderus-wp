@@ -676,6 +676,80 @@ describe('Anlagenschema', () => {
 			expect(h.buildDiagramUrl({ port: 8082, bind: 'evil.example' }, {}, 0)).to.equal(null);
 		});
 
+		it('öffnet mit dem Zusatz charts.html die Diagrammseite, jede andere Angabe führt zum Anlagenschema', () => {
+			const ifaces = { eth0: [{ address: '192.168.1.10', family: 'IPv4', internal: false }] };
+			const web = { port: 8082, secure: false, bind: '0.0.0.0' };
+			expect(h.buildDiagramUrl(web, ifaces, 0, 'charts.html')).to.equal(
+				'http://192.168.1.10:8082/bosch-buderus-wp/charts.html?instance=0',
+			);
+			expect(h.buildDiagramUrl(web, ifaces, 0, 'index.html')).to.equal(
+				'http://192.168.1.10:8082/bosch-buderus-wp/index.html?instance=0',
+			);
+			expect(h.buildDiagramUrl(web, ifaces, 0, '../../etc/passwd')).to.equal(
+				'http://192.168.1.10:8082/bosch-buderus-wp/index.html?instance=0',
+			);
+		});
+
+		it('baut die Daten für die Diagrammseite nur aus Diagrammen mit Datenpunkten', () => {
+			const config = {
+				chartsHistory: ' influxdb.0 ',
+				chartsList: [
+					{ title: ' Temperaturen ', type: 'line', period: '720' },
+					{ title: 'Leer', type: 'bar', period: '60' },
+					{ title: '', type: 'bar', period: '99' },
+					{ title: 'Vier', type: 'unbekannt', period: '10' },
+				],
+				chartsSeries: [
+					{ chart: '1', id: 'bosch-buderus-wp.0.a.b', name: '' },
+					{ chart: '1', id: 'bosch-buderus-wp.0.c.d', name: 'Eigener Name' },
+					{ chart: '1', id: '', name: 'ohne ID' },
+					{ chart: '3', id: 'bosch-buderus-wp.0.e.f' },
+					{ chart: '4', id: 'bosch-buderus-wp.0.g.h' },
+					{ chart: '5', id: 'bosch-buderus-wp.0.nicht.dabei' },
+				],
+			};
+			const infos = new Map([
+				['bosch-buderus-wp.0.a.b', { name: 'Name aus dem Objekt', unit: '°C' }],
+				['bosch-buderus-wp.0.c.d', { name: 'wird überschrieben', unit: '%' }],
+			]);
+			const data = h.buildChartsData(config, infos, 'dark');
+			expect(data.v).to.equal(1);
+			expect(data.theme).to.equal('dark');
+			expect(data.history).to.equal('influxdb.0');
+			// chart 2 has no data points and is left out
+			expect(data.charts.map(c => c.n).join(',')).to.equal('1,3,4');
+			expect(data.charts[0].title).to.equal('Temperaturen');
+			expect(data.charts[0].type).to.equal('line');
+			expect(data.charts[0].period).to.equal(720);
+			expect(data.charts[0].series.length).to.equal(2);
+			expect(data.charts[0].series[0].name).to.equal('Name aus dem Objekt');
+			expect(data.charts[0].series[0].unit).to.equal('°C');
+			expect(data.charts[0].series[1].name).to.equal('Eigener Name');
+			expect(data.charts[0].series[1].unit).to.equal('%');
+			// without object information the last part of the ID is the name and the unit is empty
+			expect(data.charts[1].series[0].name).to.equal('f');
+			expect(data.charts[1].series[0].unit).to.equal('');
+			// unknown period and type fall back to the defaults
+			expect(data.charts[1].period).to.equal(720);
+			expect(data.charts[2].type).to.equal('line');
+			expect(data.charts[2].period).to.equal(10);
+		});
+
+		it('nimmt höchstens vier Datenpunkte je Diagramm und liefert ohne Einstellungen keine Diagramme', () => {
+			const chartsSeries = [];
+			for (let i = 0; i < 6; i++) {
+				chartsSeries.push({ chart: '1', id: `bosch-buderus-wp.0.x${i}` });
+			}
+			const data = h.buildChartsData(
+				{ chartsHistory: 'history.0', chartsList: [{ title: 'A', type: 'line', period: '60' }], chartsSeries },
+				new Map(),
+				'auto',
+			);
+			expect(data.charts[0].series.length).to.equal(4);
+			expect(h.buildChartsData({}, new Map(), 'auto').charts.length).to.equal(0);
+			expect(h.buildChartsData(undefined, new Map(), 'auto').history).to.equal('');
+		});
+
 		it('meldet ohne Status den Zustand unknown', () => {
 			const data = h.buildSchemaData(new Map());
 			expect(data.mode).to.equal('unknown');
@@ -894,6 +968,10 @@ describe('Dateien des Adapters', () => {
 		const tab = config.items._chartsTab;
 		expect(tab.items.chartsHistory.type).to.equal('instance');
 		expect(tab.items.chartsHistory.adapter).to.equal('_dataSources');
+		expect(tab.items._openCharts.type).to.equal('sendTo');
+		expect(tab.items._openCharts.command).to.equal('openCharts');
+		expect(tab.items._openCharts.openUrl).to.equal(true);
+		expect(tab.items._openCharts.disabled).to.equal('!data.chartsHistory');
 		expect(tab.items.chartsList.type).to.equal('table');
 		expect(tab.items.chartsSeries.type).to.equal('table');
 		// four charts, each with a known type and period
@@ -932,6 +1010,14 @@ describe('Dateien des Adapters', () => {
 		}
 	});
 
+	it('die Diagrammseite liegt im Ordner www und liest nur die Einstellungen aus calculated.charts', () => {
+		const page = fs.readFileSync(path.join(__dirname, 'www', 'charts.html'), 'utf8');
+		expect(page.includes('calculated.charts')).to.equal(true);
+		expect(page.includes('getHistory')).to.equal(true);
+		// names and units from the settings are never inserted as HTML
+		expect(page.includes('innerHTML')).to.equal(false);
+	});
+
 	it('die Seite des Anlagenschemas liegt im Ordner www und es gibt keinen Link mit Platzhalter für die Adresse', () => {
 		expect(fs.existsSync(path.join(__dirname, 'www', 'index.html'))).to.equal(true);
 		// %ip% is replaced by the setting "ip" of the instance (the gateway), so it must not be used
@@ -940,5 +1026,88 @@ describe('Dateien des Adapters', () => {
 
 	it('der Ordner www gehört zum veröffentlichten Paket', () => {
 		expect(packageJson.files).to.include('www/');
+	});
+});
+
+describe('Diagrammseite im Adapter', () => {
+	/**
+	 * Adapter with stand-ins for the object access.
+	 *
+	 * @param {Record<string, any>} config - Settings
+	 * @returns {{ adapter: any, written: Record<string, any>, deleted: string[] }} Adapter and what it wrote
+	 */
+	function createChartsAdapter(config) {
+		const adapter = createAdapter();
+		adapter.config = config;
+		/** @type {Record<string, any>} */
+		const written = {};
+		/** @type {string[]} */
+		const deleted = [];
+		/** @type {Record<string, any>} */
+		const objects = {
+			'system.config': { common: { language: 'de' } },
+			'bosch-buderus-wp.0.a.b': { common: { name: { en: 'Outdoor', de: 'Außen' }, unit: '°C' } },
+			'bosch-buderus-wp.0.c.d': { common: { name: 'Speed', unit: '%' } },
+		};
+		adapter.getForeignObjectAsync = async (/** @type {string} */ id) => objects[id] ?? null;
+		adapter.getObjectAsync = async (/** @type {string} */ id) => (id in written ? { _id: id } : null);
+		adapter.delObjectAsync = async (/** @type {string} */ id) => {
+			deleted.push(id);
+			delete written[id];
+		};
+		adapter.setValue = async (/** @type {string} */ id, /** @type {any} */ _name, /** @type {any} */ val) => {
+			written[id] = val;
+		};
+		return { adapter, written, deleted };
+	}
+
+	const chartsConfig = {
+		chartsHistory: 'influxdb.0',
+		chartsList: [{ title: 'T', type: 'line', period: '720' }],
+		chartsSeries: [
+			{ chart: '1', id: 'bosch-buderus-wp.0.a.b' },
+			{ chart: '1', id: 'bosch-buderus-wp.0.c.d' },
+			{ chart: '1', id: 'bosch-buderus-wp.0.fehlt.nicht.vorhanden' },
+		],
+	};
+
+	it('schreibt die Einstellungen der Diagrammseite mit Namen in der Systemsprache und Einheiten', async () => {
+		const { adapter, written } = createChartsAdapter(chartsConfig);
+		await adapter.writeCharts();
+		const data = JSON.parse(written['calculated.charts']);
+		expect(data.history).to.equal('influxdb.0');
+		expect(data.charts[0].series[0].name).to.equal('Außen');
+		expect(data.charts[0].series[0].unit).to.equal('°C');
+		expect(data.charts[0].series[1].name).to.equal('Speed');
+		// an object that does not exist still gets a name from its ID
+		expect(data.charts[0].series[2].name).to.equal('vorhanden');
+		expect(data.charts[0].series[2].unit).to.equal('');
+	});
+
+	it('legt ohne Verlaufsinstanz nichts an und entfernt einen vorhandenen Datenpunkt', async () => {
+		const { adapter, written, deleted } = createChartsAdapter({ ...chartsConfig, chartsHistory: '' });
+		await adapter.writeCharts();
+		expect(Object.keys(written).length).to.equal(0);
+		expect(deleted.length).to.equal(0);
+		written['calculated.charts'] = '{}';
+		await adapter.writeCharts();
+		expect(deleted.join(',')).to.equal('calculated.charts');
+	});
+
+	it('beantwortet den Befehl openCharts mit der Adresse der Diagrammseite', async () => {
+		const { adapter } = createChartsAdapter(chartsConfig);
+		/** @type {any[]} */
+		const pages = [];
+		adapter.diagramLink = async (/** @type {string | undefined} */ page) => {
+			pages.push(page);
+			return { openUrl: 'x', window: 'y' };
+		};
+		/** @type {any[]} */
+		const answers = [];
+		adapter.sendTo = (/** @type {any[]} */ ...args) => answers.push(args);
+		await adapter.onMessage({ command: 'openCharts', from: 'a', callback: 1 });
+		await adapter.onMessage({ command: 'openDiagram', from: 'a', callback: 2 });
+		expect(pages.join(',')).to.equal('charts.html,');
+		expect(answers.length).to.equal(2);
 	});
 });

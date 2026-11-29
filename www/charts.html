@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1"
+		/>
+		<title>History charts</title>
+		<style>
+			:root {
+				--bg: #faf9f5;
+				--card: #fff;
+				--ink: #141413;
+				--muted: #5e5d59;
+				--line: #d6d2c4;
+				--grid: #e6e2d6;
+				--accent: #a8412a;
+				--s1: #c1502e;
+				--s2: #3b6fa3;
+				--s3: #9a7a12;
+				--s4: #3f8a5a;
+			}
+			@media (prefers-color-scheme: dark) {
+				:root:not([data-theme]) {
+					--bg: #1c1b19;
+					--card: #262522;
+					--ink: #f0eee6;
+					--muted: #a9a79f;
+					--line: #3a3935;
+					--grid: #32312d;
+					--accent: #d9775a;
+					--s1: #e0795a;
+					--s2: #6aa0d6;
+					--s3: #d9b24a;
+					--s4: #7bb88a;
+				}
+			}
+			:root[data-theme='dark'] {
+				--bg: #1c1b19;
+				--card: #262522;
+				--ink: #f0eee6;
+				--muted: #a9a79f;
+				--line: #3a3935;
+				--grid: #32312d;
+				--accent: #d9775a;
+				--s1: #e0795a;
+				--s2: #6aa0d6;
+				--s3: #d9b24a;
+				--s4: #7bb88a;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--ink);
+				font:
+					14px/1.4 system-ui,
+					-apple-system,
+					'Segoe UI',
+					sans-serif;
+			}
+			main {
+				max-width: 1400px;
+				margin: 0 auto;
+				padding: 10px 16px 8px;
+			}
+			header {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 8px 16px;
+				margin-bottom: 10px;
+			}
+			h1 {
+				font-size: 22px;
+				margin: 0;
+				font-weight: 700;
+			}
+			.sub {
+				color: var(--muted);
+				font-size: 13px;
+			}
+			.periods {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+				margin-left: auto;
+			}
+			.chip {
+				border: 1px solid var(--line);
+				background: var(--card);
+				color: var(--ink);
+				border-radius: 999px;
+				padding: 4px 12px;
+				font: inherit;
+				font-size: 13px;
+				cursor: pointer;
+			}
+			.chip[aria-pressed='true'] {
+				background: var(--accent);
+				border-color: var(--accent);
+				color: #fff;
+			}
+			.chip:focus-visible,
+			.seg button:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
+			}
+			.range {
+				flex-basis: 100%;
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 8px 12px;
+				justify-content: flex-end;
+				font-size: 13px;
+				color: var(--muted);
+			}
+			.range[hidden] {
+				display: none;
+			}
+			.range input {
+				font: inherit;
+				font-size: 13px;
+				color: var(--ink);
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				padding: 3px 8px;
+				color-scheme: light dark;
+			}
+			.range .err {
+				color: var(--accent);
+			}
+			.msg {
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				padding: 14px 16px;
+				margin-bottom: 12px;
+			}
+			.msg[hidden] {
+				display: none;
+			}
+			#charts {
+				display: grid;
+				grid-template-columns: 1fr;
+				gap: 12px;
+			}
+			@media (min-width: 900px) {
+				#charts.two {
+					grid-template-columns: 1fr 1fr;
+				}
+				#charts.two .card:last-child:nth-child(odd) {
+					grid-column: 1/-1;
+				}
+			}
+			.card {
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				padding: 10px 14px 6px;
+				min-width: 0;
+				box-shadow:
+					0 1px 2px rgba(0, 0, 0, 0.12),
+					0 6px 18px -10px rgba(0, 0, 0, 0.35);
+			}
+			.ch {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 6px 14px;
+				margin-bottom: 4px;
+			}
+			.ch h2 {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				font-size: 16px;
+				margin: 0;
+				font-weight: 650;
+			}
+			.ch h2::before {
+				content: '';
+				width: 4px;
+				height: 16px;
+				border-radius: 2px;
+				background: var(--accent);
+			}
+			.legend {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 4px 14px;
+				font-size: 13px;
+				color: var(--muted);
+			}
+			.legend b {
+				color: var(--ink);
+				font-weight: 600;
+			}
+			.stat {
+				color: var(--muted);
+				font-size: 12px;
+				margin-left: 2px;
+			}
+			.stat b {
+				color: var(--ink);
+				font-weight: 600;
+			}
+			.dot {
+				display: inline-block;
+				width: 10px;
+				height: 10px;
+				border-radius: 3px;
+				margin-right: 5px;
+				vertical-align: -1px;
+			}
+			.seg {
+				margin-left: auto;
+				display: flex;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				overflow: hidden;
+			}
+			.seg button {
+				border: 0;
+				background: transparent;
+				color: var(--muted);
+				padding: 3px 10px;
+				font: inherit;
+				font-size: 12px;
+				cursor: pointer;
+			}
+			.seg button[aria-pressed='true'] {
+				background: var(--accent);
+				color: #fff;
+			}
+			.plot {
+				position: relative;
+			}
+			.plot .empty {
+				position: absolute;
+				inset: 0;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				text-align: center;
+				padding: 0 24px;
+				color: var(--muted);
+			}
+			svg {
+				display: block;
+				width: 100%;
+				height: auto;
+				touch-action: pan-y;
+			}
+			.tip {
+				position: absolute;
+				pointer-events: none;
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				padding: 6px 9px;
+				font-size: 12px;
+				box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+				white-space: nowrap;
+				display: none;
+				z-index: 2;
+			}
+			.tip .t {
+				color: var(--muted);
+				margin-bottom: 2px;
+			}
+			.foot {
+				color: var(--muted);
+				font-size: 12px;
+				margin: 6px 0 0;
+			}
+			@keyframes draw {
+				from {
+					stroke-dashoffset: 1;
+				}
+				to {
+					stroke-dashoffset: 0;
+				}
+			}
+			@keyframes fade {
+				from {
+					opacity: 0;
+				}
+				to {
+					opacity: 1;
+				}
+			}
+			@keyframes grow {
+				from {
+					transform: scaleY(0);
+				}
+				to {
+					transform: scaleY(1);
+				}
+			}
+			.ln {
+				stroke-dasharray: 1 1;
+				animation: draw 0.9s ease-out both;
+			}
+			.area {
+				animation: fade 1s ease-out both;
+			}
+			.bar {
+				transform-box: fill-box;
+				transform-origin: 50% 100%;
+				animation: grow 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+			}
+			.endp {
+				animation: fade 0.4s 0.8s ease-out both;
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.ln,
+				.area,
+				.bar,
+				.endp {
+					animation: none;
+				}
+			}
+			@media (max-width: 640px) {
+				main {
+					padding: 8px;
+				}
+				h1 {
+					font-size: 18px;
+				}
+				.periods {
+					margin-left: 0;
+				}
+				.seg {
+					margin-left: 0;
+				}
+				.range {
+					justify-content: flex-start;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<header>
+				<h1 id="title"></h1>
+				<span
+					class="sub"
+					id="upd"
+				></span>
+				<div
+					class="periods"
+					id="periods"
+					role="group"
+				></div>
+				<form
+					class="range"
+					id="range"
+					hidden
+				>
+					<label
+						><span id="lfrom"></span>
+						<input
+							type="datetime-local"
+							id="rf"
+							required
+					/></label>
+					<label
+						><span id="lto"></span>
+						<input
+							type="datetime-local"
+							id="rt"
+							required
+					/></label>
+					<button
+						class="chip"
+						type="submit"
+						id="rgo"
+					></button>
+					<span
+						class="err"
+						id="rerr"
+					></span>
+				</form>
+			</header>
+			<div
+				class="msg"
+				id="msg"
+				hidden
+			></div>
+			<div id="charts"></div>
+			<p
+				class="foot"
+				id="foot"
+			></p>
+		</main>
+		<script>
+			(function () {
+				'use strict';
+
+				var german = (navigator.language || '').toLowerCase().indexOf('de') === 0;
+				var locale = german ? 'de-DE' : 'en-US';
+				/** @param {string[]} entry - English and German text */
+				function t(entry) {
+					return entry[german ? 1 : 0];
+				}
+				var TEXT = {
+					title: ['History charts', 'Verlaufsdiagramme'],
+					updated: ['Updated', 'Aktualisiert'],
+					custom: ['Custom range', 'Eigener Zeitraum'],
+					from: ['From', 'Von'],
+					to: ['To', 'Bis'],
+					show: ['Show', 'Anzeigen'],
+					chart: ['Chart', 'Diagramm'],
+					line: ['Line', 'Linie'],
+					bar: ['Bars', 'Balken'],
+					loading: ['Loading …', 'Lade …'],
+					source: ['Source', 'Quelle'],
+					noConfig: [
+						'The page is not set up yet. Choose a history instance and data points in the adapter settings (tab "History charts") and save.',
+						'Die Seite ist noch nicht eingerichtet. Wähle in den Adaptereinstellungen (Reiter „Verlaufsdiagramme“) eine Verlaufsinstanz und Datenpunkte und speichere.',
+					],
+					noSocket: [
+						'No connection to the web adapter. The page needs the web adapter without a login.',
+						'Keine Verbindung zum Webadapter. Die Seite braucht den Webadapter ohne Anmeldung.',
+					],
+					noData: [
+						'No values for this period. Is recording switched on for the data points?',
+						'Keine Werte in diesem Zeitraum. Ist die Aufzeichnung für die Datenpunkte eingeschaltet?',
+					],
+					failed: ['The history could not be read.', 'Der Verlauf konnte nicht gelesen werden.'],
+					errOrder: ['"From" must be before "To".', '„Von“ muss vor „Bis“ liegen.'],
+					errMin: ['At least one minute.', 'Mindestens eine Minute.'],
+					linesLabel: ['Chart type', 'Diagrammtyp'],
+					periodLabel: ['Period', 'Zeitraum'],
+				};
+				var PERIODS = [
+					[10, '10 min', '10 Min.'],
+					[60, '1 h', '1 Std.'],
+					[360, '6 h', '6 Std.'],
+					[720, '12 h', '12 Std.'],
+					[1440, '24 h', '24 Std.'],
+					[2880, '48 h', '48 Std.'],
+					[10080, '7 days', '7 Tage'],
+				];
+				var POINTS = 300;
+				var COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
+				var DAYS = [
+					['Sun', 'So'],
+					['Mon', 'Mo'],
+					['Tue', 'Di'],
+					['Wed', 'Mi'],
+					['Thu', 'Do'],
+					['Fri', 'Fr'],
+					['Sat', 'Sa'],
+				];
+
+				var instance = new URLSearchParams(location.search).get('instance');
+				if (!/^\d+$/.test(instance || '')) {
+					instance = '0';
+				}
+				var prefix = 'bosch-buderus-wp.' + instance + '.';
+
+				var chartsEl = document.getElementById('charts');
+				var msgEl = document.getElementById('msg');
+				var periodsEl = document.getElementById('periods');
+				var rangeEl = document.getElementById('range');
+				var updEl = document.getElementById('upd');
+				var config = null;
+				var socket = null;
+				/** @type {any[]} */
+				var cards = [];
+				/** End of a fixed range in ms; null means "until now" (is updated every minute) */
+				var fixedEnd = null;
+				var plotHeight = 0;
+
+				function pad(n) {
+					return n < 10 ? '0' + n : String(n);
+				}
+				function day(date) {
+					return DAYS[date.getDay()][german ? 1 : 0];
+				}
+				function fmtTime(ts, withDate) {
+					var d = new Date(ts);
+					var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+					return withDate ? day(d) + ' ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '. ' + hm : hm;
+				}
+				function fmtAxisTime(ts, minutes) {
+					var d = new Date(ts);
+					return minutes >= 2880
+						? day(d) + ' ' + pad(d.getHours()) + ':00'
+						: pad(d.getHours()) + ':' + pad(d.getMinutes());
+				}
+				function fmtNum(value) {
+					var abs = Math.abs(value);
+					return value.toLocaleString(locale, { maximumFractionDigits: abs >= 100 ? 0 : abs >= 10 ? 1 : 2 });
+				}
+				function nice(min, max, n) {
+					var range = max - min || 1;
+					var step = Math.pow(10, Math.floor(Math.log10(range / n)));
+					var e = range / n / step;
+					var st = (e < 1.5 ? 1 : e < 3 ? 2 : e < 7 ? 5 : 10) * step;
+					var a = Math.floor(min / st) * st;
+					var b = Math.ceil(max / st) * st;
+					var ticks = [];
+					for (var v = a; v <= b + st / 2; v += st) {
+						ticks.push(Math.round(v / st) * st);
+					}
+					return { min: a, max: b, ticks: ticks };
+				}
+				/** Smooth curve through the points without overshooting (monotone cubic) */
+				function smooth(P) {
+					var n = P.length;
+					var i;
+					var d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+					if (n < 3) {
+						for (i = 1; i < n; i++) {
+							d += 'L' + P[i][0].toFixed(1) + ' ' + P[i][1].toFixed(1);
+						}
+						return d;
+					}
+					var dx = [];
+					var m = [];
+					var s = [];
+					for (i = 0; i < n - 1; i++) {
+						dx[i] = P[i + 1][0] - P[i][0] || 1e-6;
+						m[i] = (P[i + 1][1] - P[i][1]) / dx[i];
+					}
+					s[0] = m[0];
+					s[n - 1] = m[n - 2];
+					for (i = 1; i < n - 1; i++) {
+						s[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+					}
+					for (i = 0; i < n - 1; i++) {
+						if (m[i] === 0) {
+							s[i] = s[i + 1] = 0;
+						} else {
+							var a = s[i] / m[i];
+							var b = s[i + 1] / m[i];
+							var q = a * a + b * b;
+							if (q > 9) {
+								var k = 3 / Math.sqrt(q);
+								s[i] = k * a * m[i];
+								s[i + 1] = k * b * m[i];
+							}
+						}
+					}
+					for (i = 0; i < n - 1; i++) {
+						d +=
+							'C' +
+							(P[i][0] + dx[i] / 3).toFixed(1) +
+							' ' +
+							(P[i][1] + (s[i] * dx[i]) / 3).toFixed(1) +
+							' ' +
+							(P[i + 1][0] - dx[i] / 3).toFixed(1) +
+							' ' +
+							(P[i + 1][1] - (s[i + 1] * dx[i]) / 3).toFixed(1) +
+							' ' +
+							P[i + 1][0].toFixed(1) +
+							' ' +
+							P[i + 1][1].toFixed(1);
+					}
+					return d;
+				}
+				function mk(tag, attrs, parent) {
+					var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+					for (var k in attrs) {
+						e.setAttribute(k, attrs[k]);
+					}
+					if (parent) {
+						parent.appendChild(e);
+					}
+					return e;
+				}
+
+				function showMessage(text) {
+					msgEl.textContent = text || '';
+					msgEl.hidden = !text;
+				}
+
+				/** Reads the settings of the page (data point calculated.charts) from the web adapter */
+				function readConfig() {
+					return fetch('../state/' + prefix + 'calculated.charts', { cache: 'no-store' })
+						.then(function (response) {
+							if (!response.ok) {
+								throw new Error('HTTP ' + response.status);
+							}
+							return response.text();
+						})
+						.then(function (text) {
+							var data = JSON.parse(text);
+							if (typeof data === 'string') {
+								// Some versions of the web adapter return the text of a data point in quotation marks
+								data = JSON.parse(data);
+							}
+							return data;
+						});
+				}
+
+				function loadScript(urls, done) {
+					if (!urls.length) {
+						done(false);
+						return;
+					}
+					var tag = document.createElement('script');
+					tag.src = urls[0];
+					tag.onload = function () {
+						done(true);
+					};
+					tag.onerror = function () {
+						loadScript(urls.slice(1), done);
+					};
+					document.head.appendChild(tag);
+				}
+
+				function connect(done) {
+					if (typeof io === 'undefined') {
+						done(false);
+						return;
+					}
+					var finished = false;
+					socket =
+						typeof io.connect === 'function'
+							? io.connect(location.origin, { path: '/socket.io' })
+							: io(location.origin, { path: '/socket.io' });
+					socket.on('connect', function () {
+						if (!finished) {
+							finished = true;
+							done(true);
+						}
+					});
+					setTimeout(function () {
+						if (!finished) {
+							finished = true;
+							done(false);
+						}
+					}, 8000);
+				}
+
+				/**
+				 * Asks the history adapter for the values of one data point.
+				 *
+				 * @param {string} id - ID of the data point
+				 * @param {number} start - Start in ms
+				 * @param {number} end - End in ms
+				 * @param {string} aggregate - Aggregation of the history adapter
+				 * @param {(error: string | null, points?: number[][]) => void} callback - Result (time in ms, value)
+				 */
+				function queryHistory(id, start, end, aggregate, callback) {
+					var answered = false;
+					var options = {
+						instance: config.history,
+						start: start,
+						end: end,
+						aggregate: aggregate,
+						count: POINTS,
+						addId: false,
+						ignoreNull: true,
+					};
+					var timer = setTimeout(function () {
+						if (!answered) {
+							answered = true;
+							callback('timeout');
+						}
+					}, 20000);
+					socket.emit('getHistory', id, options, function (error, result) {
+						if (answered) {
+							return;
+						}
+						answered = true;
+						clearTimeout(timer);
+						if (error) {
+							callback(String(error.message || error));
+							return;
+						}
+						var list = Array.isArray(result)
+							? result
+							: result && Array.isArray(result.result)
+								? result.result
+								: null;
+						if (!list) {
+							callback('unexpected');
+							return;
+						}
+						var points = [];
+						list.forEach(function (entry) {
+							var value = typeof entry.val === 'boolean' ? Number(entry.val) : Number(entry.val);
+							if (
+								entry &&
+								entry.val !== null &&
+								entry.val !== '' &&
+								isFinite(value) &&
+								isFinite(entry.ts)
+							) {
+								if (entry.ts >= start - 1000 && entry.ts <= end + 1000) {
+									points.push([entry.ts, value]);
+								}
+							}
+						});
+						points.sort(function (a, b) {
+							return a[0] - b[0];
+						});
+						callback(null, points);
+					});
+				}
+
+				/** Loads the values of all data points of a chart and draws it */
+				function loadChart(card) {
+					var end = fixedEnd === null ? Date.now() : fixedEnd;
+					var start = end - card.minutes * 60000;
+					var request = ++card.request;
+					var results = [];
+					var pending = card.def.series.length;
+					var failed = false;
+					card.range = [start, end];
+					card.def.series.forEach(function (series, index) {
+						function finish(error, points, raw) {
+							if (request !== card.request) {
+								return;
+							}
+							if (error) {
+								failed = true;
+							}
+							results[index] = points || [];
+							card.raw = card.raw || raw;
+							pending--;
+							if (pending === 0) {
+								card.points = results;
+								card.failed = failed;
+								card.loaded = true;
+								draw(card);
+							}
+						}
+						queryHistory(series.id, start, end, 'average', function (error, points) {
+							if (!error && points.length === 0) {
+								// Some history adapters return nothing for the aggregation: try the stored values
+								queryHistory(series.id, start, end, 'onchange', function (error2, points2) {
+									finish(error2, points2, true);
+								});
+								return;
+							}
+							finish(error, points, false);
+						});
+					});
+				}
+
+				function buildCard(def, index) {
+					var card = {
+						def: def,
+						minutes: def.period,
+						type: def.type,
+						request: 0,
+						loaded: false,
+						points: [],
+						failed: false,
+					};
+					var el = document.createElement('section');
+					el.className = 'card';
+					var head = document.createElement('div');
+					head.className = 'ch';
+					var h = document.createElement('h2');
+					h.textContent = def.title || t(TEXT.chart) + ' ' + (def.n || index + 1);
+					head.appendChild(h);
+					var legend = document.createElement('div');
+					legend.className = 'legend';
+					head.appendChild(legend);
+					var seg = document.createElement('div');
+					seg.className = 'seg';
+					seg.setAttribute('role', 'group');
+					seg.setAttribute('aria-label', t(TEXT.linesLabel));
+					[
+						['line', TEXT.line],
+						['bar', TEXT.bar],
+					].forEach(function (option) {
+						var b = document.createElement('button');
+						b.type = 'button';
+						b.textContent = t(option[1]);
+						b.setAttribute('aria-pressed', String(card.type === option[0]));
+						b.onclick = function () {
+							card.type = option[0];
+							Array.prototype.forEach.call(seg.children, function (x) {
+								x.setAttribute('aria-pressed', String(x === b));
+							});
+							draw(card);
+						};
+						seg.appendChild(b);
+					});
+					head.appendChild(seg);
+					el.appendChild(head);
+					var plot = document.createElement('div');
+					plot.className = 'plot';
+					el.appendChild(plot);
+					var tip = document.createElement('div');
+					tip.className = 'tip';
+					plot.appendChild(tip);
+					chartsEl.appendChild(el);
+					card.el = el;
+					card.legend = legend;
+					card.plot = plot;
+					card.tip = tip;
+					card.index = index;
+					return card;
+				}
+
+				function dotElement(j) {
+					var dot = document.createElement('i');
+					dot.className = 'dot';
+					dot.style.background = COLORS[j % 4];
+					return dot;
+				}
+
+				function bucketize(points, start, end, count) {
+					var width = (end - start) / count;
+					var sums = [];
+					var counts = [];
+					points.forEach(function (p) {
+						var b = Math.min(count - 1, Math.max(0, Math.floor((p[0] - start) / width)));
+						sums[b] = (sums[b] || 0) + p[1];
+						counts[b] = (counts[b] || 0) + 1;
+					});
+					var out = [];
+					for (var b = 0; b < count; b++) {
+						if (counts[b]) {
+							out.push([start + (b + 0.5) * width, sums[b] / counts[b]]);
+						}
+					}
+					return out;
+				}
+
+				function plotH(width) {
+					return plotHeight || (width < 520 ? 210 : 270);
+				}
+
+				function draw(card) {
+					var plot = card.plot;
+					var old = plot.querySelector('svg');
+					if (old) {
+						plot.removeChild(old);
+					}
+					var oldEmpty = plot.querySelector('.empty');
+					if (oldEmpty) {
+						plot.removeChild(oldEmpty);
+					}
+					var def = card.def;
+					var W = Math.max(300, plot.clientWidth || card.el.clientWidth - 28);
+					var H = plotH(W);
+					var T = 26;
+					var B = 24;
+					var L = 44;
+					var ph = H - T - B;
+					var svg = mk('svg', {
+						viewBox: '0 0 ' + W + ' ' + H,
+						role: 'img',
+						'aria-label': card.def.title || '',
+					});
+					plot.insertBefore(svg, card.tip);
+					card.legend.textContent = '';
+					var hasData =
+						card.loaded &&
+						card.points.some(function (p) {
+							return p.length > 0;
+						});
+					var message = !card.loaded
+						? t(TEXT.loading)
+						: card.failed && !hasData
+							? t(TEXT.failed)
+							: !hasData
+								? t(TEXT.noData)
+								: '';
+					if (message) {
+						svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+						var empty = document.createElement('div');
+						empty.className = 'empty';
+						empty.textContent = message;
+						plot.appendChild(empty);
+						// legend without values
+						def.series.forEach(function (s, j) {
+							var e = document.createElement('span');
+							e.appendChild(dotElement(j));
+							e.appendChild(document.createTextNode(s.name));
+							card.legend.appendChild(e);
+						});
+						return;
+					}
+					var units = [];
+					def.series.forEach(function (s) {
+						var u = s.unit || '';
+						if (units.indexOf(u) < 0 && units.length < 2) {
+							units.push(u);
+						}
+					});
+					var R = units.length > 1 ? 44 : 10;
+					var pw = W - L - R;
+					var ax = def.series.map(function (s) {
+						var i = units.indexOf(s.unit || '');
+						return i < 0 ? 1 : i;
+					});
+					var start = card.range[0];
+					var end = card.range[1];
+					var span = end - start;
+					var bars = card.type === 'bar';
+					var data = bars
+						? card.points.map(function (p) {
+								return bucketize(p, start, end, Math.max(8, Math.min(60, Math.floor(pw / 16))));
+							})
+						: card.points;
+					var ny = [];
+					units.forEach(function (u, a) {
+						var mn = Infinity;
+						var mx = -Infinity;
+						data.forEach(function (p, j) {
+							if (ax[j] !== a) {
+								return;
+							}
+							p.forEach(function (q) {
+								mn = Math.min(mn, q[1]);
+								mx = Math.max(mx, q[1]);
+							});
+						});
+						if (!isFinite(mn)) {
+							mn = 0;
+							mx = 1;
+						}
+						if (bars) {
+							mn = Math.min(0, mn);
+						}
+						ny[a] = nice(mn, mx, 4);
+					});
+					function X(ts) {
+						return L + ((ts - start) / span) * pw;
+					}
+					function Y(v, a) {
+						var n = ny[a || 0];
+						return T + ph - ((v - n.min) / (n.max - n.min)) * ph;
+					}
+					ny[0].ticks.forEach(function (v) {
+						mk(
+							'line',
+							{ x1: L, x2: W - R, y1: Y(v, 0), y2: Y(v, 0), stroke: 'var(--grid)', 'stroke-width': 1 },
+							svg,
+						);
+						var tx = mk(
+							'text',
+							{ x: L - 6, y: Y(v, 0) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--muted)' },
+							svg,
+						);
+						tx.textContent = fmtNum(v);
+					});
+					var u0 = mk(
+						'text',
+						{
+							x: L - 6,
+							y: T - 12,
+							'text-anchor': 'end',
+							'font-size': 11,
+							'font-weight': 600,
+							fill: 'var(--muted)',
+						},
+						svg,
+					);
+					u0.textContent = units[0];
+					if (units.length > 1) {
+						ny[1].ticks.forEach(function (v) {
+							var tx = mk(
+								'text',
+								{
+									x: W - R + 6,
+									y: Y(v, 1) + 4,
+									'text-anchor': 'start',
+									'font-size': 11,
+									fill: 'var(--muted)',
+								},
+								svg,
+							);
+							tx.textContent = fmtNum(v);
+						});
+						var u1 = mk(
+							'text',
+							{
+								x: W - R + 6,
+								y: T - 12,
+								'text-anchor': 'start',
+								'font-size': 11,
+								'font-weight': 600,
+								fill: 'var(--muted)',
+							},
+							svg,
+						);
+						u1.textContent = units[1];
+					}
+					var minutes = span / 60000;
+					var steps = [5, 10, 15, 30, 60, 120, 180, 360, 720, 1440, 2880];
+					var want = Math.max(2, Math.floor(pw / 90));
+					var st = steps[steps.length - 1];
+					for (var i = 0; i < steps.length; i++) {
+						if (minutes / steps[i] <= want) {
+							st = steps[i];
+							break;
+						}
+					}
+					// Ticks at full hours (or multiples) of the local time
+					var offset = new Date(start).getTimezoneOffset() * 60000;
+					var first = Math.ceil((start - offset) / (st * 60000)) * st * 60000 + offset;
+					for (var tt = first; tt <= end; tt += st * 60000) {
+						var x = X(tt);
+						mk('line', { x1: x, x2: x, y1: T + ph, y2: T + ph + 4, stroke: 'var(--line)' }, svg);
+						var lbl = mk(
+							'text',
+							{ x: x, y: H - 6, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)' },
+							svg,
+						);
+						lbl.textContent = fmtAxisTime(tt, minutes);
+					}
+					mk('line', { x1: L, x2: W - R, y1: T + ph, y2: T + ph, stroke: 'var(--line)' }, svg);
+					if (minutes >= 1440) {
+						var md = new Date(start);
+						md.setHours(24, 0, 0, 0);
+						for (; md.getTime() < end; md.setDate(md.getDate() + 1)) {
+							var mx0 = X(md.getTime());
+							mk(
+								'line',
+								{
+									x1: mx0,
+									x2: mx0,
+									y1: T,
+									y2: T + ph,
+									stroke: 'var(--line)',
+									'stroke-dasharray': '2 4',
+								},
+								svg,
+							);
+							var ml = mk('text', { x: mx0 + 4, y: T + 11, 'font-size': 10, fill: 'var(--muted)' }, svg);
+							ml.textContent = day(md) + ' ' + md.getDate() + '.' + (md.getMonth() + 1) + '.';
+						}
+					}
+					var defs = mk('defs', {}, svg);
+					var gid = 'g' + card.index + '_';
+					def.series.forEach(function (s, j) {
+						var g = mk('linearGradient', { id: gid + j, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+						var a = mk('stop', { offset: '0%' }, g);
+						var b = mk('stop', { offset: '100%' }, g);
+						a.style.stopColor = COLORS[j % 4];
+						b.style.stopColor = COLORS[j % 4];
+						a.style.stopOpacity = bars ? 1 : def.series.length > 1 ? 0.2 : 0.32;
+						b.style.stopOpacity = bars ? 0.55 : 0;
+					});
+					var count = bars ? Math.max(8, Math.min(60, Math.floor(pw / 16))) : POINTS;
+					var gw = pw / count;
+					var hl = mk(
+						'rect',
+						{ y: T, height: ph, rx: 4, fill: 'var(--muted)', 'fill-opacity': 0.14, visibility: 'hidden' },
+						svg,
+					);
+					if (bars) {
+						var bw = Math.max(2, (gw * 0.7) / def.series.length);
+						data.forEach(function (pts, j) {
+							pts.forEach(function (q, qi) {
+								var bx = X(q[0]) - (bw * def.series.length) / 2 + j * bw;
+								var y = Y(Math.max(q[1], 0), ax[j]);
+								var y0 = Y(0, ax[j]);
+								var r = mk(
+									'rect',
+									{
+										x: bx,
+										y: Math.min(y, y0),
+										width: bw - 1,
+										height: Math.max(1, Math.abs(y0 - y)),
+										rx: Math.min(4, bw / 2),
+										fill: 'url(#' + gid + j + ')',
+										class: 'bar',
+									},
+									svg,
+								);
+								r.style.animationDelay = qi * 9 + 'ms';
+							});
+						});
+					} else {
+						var maxGap = card.raw ? Infinity : (span / POINTS) * 4;
+						data.forEach(function (pts, j) {
+							// Gaps (no recording) interrupt the line
+							var segments = [];
+							var current = [];
+							pts.forEach(function (q, qi) {
+								if (qi > 0 && q[0] - pts[qi - 1][0] > maxGap) {
+									segments.push(current);
+									current = [];
+								}
+								current.push([X(q[0]), Y(q[1], ax[j])]);
+							});
+							if (current.length) {
+								segments.push(current);
+							}
+							segments.forEach(function (P, si) {
+								if (P.length === 1) {
+									mk('circle', { cx: P[0][0], cy: P[0][1], r: 2.5, fill: COLORS[j % 4] }, svg);
+									return;
+								}
+								var d = smooth(P);
+								var last = P[P.length - 1];
+								if (def.series.length === 1) {
+									mk(
+										'path',
+										{
+											d:
+												d +
+												'L' +
+												last[0].toFixed(1) +
+												' ' +
+												(T + ph) +
+												'L' +
+												P[0][0].toFixed(1) +
+												' ' +
+												(T + ph) +
+												'Z',
+											fill: 'url(#' + gid + j + ')',
+											class: 'area',
+										},
+										svg,
+									);
+								}
+								mk(
+									'path',
+									{
+										d: d,
+										pathLength: 1,
+										fill: 'none',
+										stroke: COLORS[j % 4],
+										'stroke-width': 2.2,
+										'stroke-linejoin': 'round',
+										'stroke-linecap': 'round',
+										class: 'ln',
+									},
+									svg,
+								);
+								if (si === segments.length - 1) {
+									var eg = mk('g', { class: 'endp' }, svg);
+									mk(
+										'circle',
+										{ cx: last[0], cy: last[1], r: 8, fill: COLORS[j % 4], 'fill-opacity': 0.2 },
+										eg,
+									);
+									mk(
+										'circle',
+										{
+											cx: last[0],
+											cy: last[1],
+											r: 4,
+											fill: COLORS[j % 4],
+											stroke: 'var(--card)',
+											'stroke-width': 2,
+										},
+										eg,
+									);
+								}
+							});
+						});
+					}
+					// Legend with the latest value (for one data point also minimum, maximum and average)
+					def.series.forEach(function (s, j) {
+						var pts = card.points[j];
+						var e = document.createElement('span');
+						e.appendChild(dotElement(j));
+						e.appendChild(document.createTextNode(s.name + ' '));
+						if (pts.length) {
+							var b = document.createElement('b');
+							b.textContent = fmtNum(pts[pts.length - 1][1]) + (s.unit ? ' ' + s.unit : '');
+							e.appendChild(b);
+						}
+						card.legend.appendChild(e);
+						if (def.series.length === 1 && pts.length) {
+							var vs = pts.map(function (q) {
+								return q[1];
+							});
+							var stat = document.createElement('span');
+							stat.className = 'stat';
+							var parts = [
+								['min', Math.min.apply(null, vs)],
+								['max', Math.max.apply(null, vs)],
+								[
+									'Ø',
+									vs.reduce(function (x, y) {
+										return x + y;
+									}, 0) / vs.length,
+								],
+							];
+							parts.forEach(function (part, pi) {
+								if (pi) {
+									stat.appendChild(document.createTextNode(' · '));
+								}
+								stat.appendChild(document.createTextNode(part[0] + ' '));
+								var b2 = document.createElement('b');
+								b2.textContent = fmtNum(part[1]);
+								stat.appendChild(b2);
+							});
+							card.legend.appendChild(stat);
+						}
+					});
+					// Hover and touch
+					var vl = mk(
+						'line',
+						{ y1: T, y2: T + ph, stroke: 'var(--muted)', 'stroke-dasharray': '3 3', visibility: 'hidden' },
+						svg,
+					);
+					var dots = def.series.map(function (s, j) {
+						return mk(
+							'circle',
+							{
+								r: 4,
+								fill: COLORS[j % 4],
+								stroke: 'var(--card)',
+								'stroke-width': 2,
+								visibility: 'hidden',
+							},
+							svg,
+						);
+					});
+					function out() {
+						hl.setAttribute('visibility', 'hidden');
+						card.tip.style.display = 'none';
+						vl.setAttribute('visibility', 'hidden');
+						dots.forEach(function (d) {
+							d.setAttribute('visibility', 'hidden');
+						});
+					}
+					function move(ev) {
+						var r = svg.getBoundingClientRect();
+						var px = ((ev.clientX - r.left) * W) / r.width;
+						if (px < L || px > W - R) {
+							out();
+							return;
+						}
+						var ts = start + ((px - L) / pw) * span;
+						var best = null;
+						var rows = [];
+						data.forEach(function (pts, j) {
+							var b = null;
+							pts.forEach(function (q) {
+								if (!b || Math.abs(q[0] - ts) < Math.abs(b[0] - ts)) {
+									b = q;
+								}
+							});
+							if (!b) {
+								return;
+							}
+							if (!best || Math.abs(b[0] - ts) < Math.abs(best[0] - ts)) {
+								best = b;
+							}
+							var s = def.series[j];
+							rows.push([j, b[1]]);
+							dots[j].setAttribute('cx', X(b[0]));
+							dots[j].setAttribute('cy', Y(b[1], ax[j]));
+							dots[j].setAttribute('visibility', bars ? 'hidden' : 'visible');
+						});
+						if (!best) {
+							return;
+						}
+						if (bars) {
+							hl.setAttribute('x', X(best[0]) - gw / 2);
+							hl.setAttribute('width', gw);
+							hl.setAttribute('visibility', 'visible');
+						}
+						vl.setAttribute('x1', X(best[0]));
+						vl.setAttribute('x2', X(best[0]));
+						vl.setAttribute('visibility', bars ? 'hidden' : 'visible');
+						var tip = card.tip;
+						tip.textContent = '';
+						var head = document.createElement('div');
+						head.className = 't';
+						head.textContent = fmtTime(best[0], true);
+						tip.appendChild(head);
+						// Everything is inserted as text, names and units come from the settings and the objects
+						rows.forEach(function (row) {
+							var series = def.series[row[0]];
+							var line = document.createElement('div');
+							var dot = document.createElement('i');
+							dot.className = 'dot';
+							dot.style.background = COLORS[row[0] % 4];
+							line.appendChild(dot);
+							line.appendChild(document.createTextNode(series.name + ': '));
+							var value = document.createElement('b');
+							value.textContent = fmtNum(row[1]) + (series.unit ? ' ' + series.unit : '');
+							line.appendChild(value);
+							tip.appendChild(line);
+						});
+						tip.style.display = 'block';
+						var tw = tip.offsetWidth;
+						var lx = (X(best[0]) * r.width) / W + 10;
+						if (lx + tw > r.width) {
+							lx = (X(best[0]) * r.width) / W - tw - 10;
+						}
+						tip.style.left = Math.max(0, lx) + 'px';
+						tip.style.top = '6px';
+					}
+					svg.addEventListener('pointermove', move);
+					svg.addEventListener('pointerleave', out);
+				}
+
+				/** Chooses the height of the charts so that they fit into the window (not on phones) */
+				function fit() {
+					var two = window.innerWidth >= 900 && cards.length > 2;
+					chartsEl.className = two ? 'two' : '';
+					if (window.innerWidth < 640 || !cards.length) {
+						plotHeight = 0;
+						return;
+					}
+					var rows = two ? Math.ceil(cards.length / 2) : cards.length;
+					var main = document.querySelector('main');
+					var used = main.offsetHeight - chartsEl.offsetHeight + 16;
+					var avail = window.innerHeight - used - (rows - 1) * 12;
+					var chrome = cards[0].el.offsetHeight - cards[0].plot.offsetHeight;
+					plotHeight = Math.max(150, Math.min(380, Math.floor(avail / rows - chrome)));
+				}
+				function drawAll() {
+					fit();
+					cards.forEach(draw);
+					fit();
+					cards.forEach(draw);
+				}
+				function loadAll() {
+					cards.forEach(loadChart);
+					updEl.textContent = t(TEXT.updated) + ': ' + fmtTime(Date.now(), false);
+				}
+
+				function pressed(button) {
+					Array.prototype.forEach.call(periodsEl.children, function (x) {
+						x.setAttribute('aria-pressed', String(x === button));
+					});
+				}
+				function buildPeriods() {
+					periodsEl.setAttribute('aria-label', t(TEXT.periodLabel));
+					var common =
+						cards.length &&
+						cards.every(function (c) {
+							return c.minutes === cards[0].minutes;
+						})
+							? cards[0].minutes
+							: 0;
+					PERIODS.forEach(function (p) {
+						var b = document.createElement('button');
+						b.type = 'button';
+						b.className = 'chip';
+						b.textContent = german ? p[2] : p[1];
+						b.setAttribute('aria-pressed', String(p[0] === common));
+						b.onclick = function () {
+							fixedEnd = null;
+							rangeEl.hidden = true;
+							cards.forEach(function (c) {
+								c.minutes = p[0];
+							});
+							pressed(b);
+							loadAll();
+						};
+						periodsEl.appendChild(b);
+					});
+					var cb = document.createElement('button');
+					cb.type = 'button';
+					cb.className = 'chip';
+					cb.textContent = t(TEXT.custom);
+					cb.setAttribute('aria-pressed', 'false');
+					periodsEl.appendChild(cb);
+					function local(ms) {
+						return new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+					}
+					cb.onclick = function () {
+						rangeEl.hidden = !rangeEl.hidden;
+						if (!rangeEl.hidden) {
+							var end = fixedEnd === null ? Date.now() : fixedEnd;
+							document.getElementById('rf').value = local(end - cards[0].minutes * 60000);
+							document.getElementById('rt').value = local(end);
+							pressed(cb);
+						}
+						drawAll();
+					};
+					rangeEl.onsubmit = function (e) {
+						e.preventDefault();
+						var from = new Date(document.getElementById('rf').value).getTime();
+						var to = new Date(document.getElementById('rt').value).getTime();
+						var err = document.getElementById('rerr');
+						if (!(from < to)) {
+							err.textContent = t(TEXT.errOrder);
+							return;
+						}
+						if (to - from < 60000) {
+							err.textContent = t(TEXT.errMin);
+							return;
+						}
+						err.textContent = '';
+						fixedEnd = to;
+						cards.forEach(function (c) {
+							c.minutes = (to - from) / 60000;
+						});
+						loadAll();
+					};
+				}
+
+				function start(data) {
+					config = data;
+					document.title = t(TEXT.title);
+					if (data.theme === 'light' || data.theme === 'dark') {
+						document.documentElement.setAttribute('data-theme', data.theme);
+					} else {
+						document.documentElement.removeAttribute('data-theme');
+					}
+					if (!data.history || !Array.isArray(data.charts) || !data.charts.length) {
+						showMessage(t(TEXT.noConfig));
+						return;
+					}
+					loadScript(['/lib/js/socket.io.js', '/socket.io/socket.io.js'], function (found) {
+						if (!found) {
+							showMessage(t(TEXT.noSocket));
+							return;
+						}
+						connect(function (ok) {
+							if (!ok) {
+								showMessage(t(TEXT.noSocket));
+								return;
+							}
+							cards = data.charts.map(function (def, index) {
+								def.series = def.series.map(function (s) {
+									return { id: s.id, name: s.name || s.id, unit: s.unit || '' };
+								});
+								def.period = PERIODS.some(function (p) {
+									return p[0] === def.period;
+								})
+									? def.period
+									: 720;
+								def.type = def.type === 'bar' ? 'bar' : 'line';
+								return buildCard(def, index);
+							});
+							document.getElementById('foot').textContent = t(TEXT.source) + ': ' + data.history;
+							buildPeriods();
+							drawAll();
+							loadAll();
+							// Without a fixed range the charts are renewed every minute
+							setInterval(function () {
+								if (!document.hidden && fixedEnd === null) {
+									loadAll();
+								}
+							}, 60000);
+							var timer;
+							window.addEventListener('resize', function () {
+								clearTimeout(timer);
+								timer = setTimeout(drawAll, 120);
+							});
+						});
+					});
+				}
+
+				document.documentElement.lang = german ? 'de' : 'en';
+				document.title = t(TEXT.title);
+				document.getElementById('title').textContent = t(TEXT.title);
+				document.getElementById('lfrom').textContent = t(TEXT.from);
+				document.getElementById('lto').textContent = t(TEXT.to);
+				document.getElementById('rgo').textContent = t(TEXT.show);
+				readConfig().then(start, function () {
+					showMessage(t(TEXT.noConfig));
+				});
+			})();
+		</script>
+	</body>
+</html>
