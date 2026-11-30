@@ -318,6 +318,14 @@
 			.endp {
 				animation: fade 0.4s 0.8s ease-out both;
 			}
+			/* The entrance animation runs only the first time a chart is drawn (or after a change of period or type),
+			   not at every renewal of the values, so that the chart stays calm */
+			.still .ln,
+			.still .area,
+			.still .bar,
+			.still .endp {
+				animation: none;
+			}
 			@media (prefers-reduced-motion: reduce) {
 				.ln,
 				.area,
@@ -788,6 +796,7 @@
 						b.setAttribute('aria-pressed', String(card.type === option[0]));
 						b.onclick = function () {
 							card.type = option[0];
+							card.shown = false;
 							Array.prototype.forEach.call(seg.children, function (x) {
 								x.setAttribute('aria-pressed', String(x === b));
 							});
@@ -863,6 +872,9 @@
 						role: 'img',
 						'aria-label': card.def.title || '',
 					});
+					if (card.shown) {
+						svg.setAttribute('class', 'still');
+					}
 					plot.insertBefore(svg, card.tip);
 					card.legend.textContent = '';
 					var hasData =
@@ -877,6 +889,9 @@
 							: !hasData
 								? t(TEXT.noData)
 								: '';
+					if (!message) {
+						card.shown = true;
+					}
 					if (message) {
 						svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 						var empty = document.createElement('div');
@@ -1383,6 +1398,7 @@
 							rangeEl.hidden = true;
 							cards.forEach(function (c) {
 								c.minutes = p[0];
+								c.shown = false;
 							});
 							pressed(b);
 							loadAll();
@@ -1425,6 +1441,7 @@
 						fixedEnd = to;
 						cards.forEach(function (c) {
 							c.minutes = (to - from) / 60000;
+							c.shown = false;
 						});
 						loadAll();
 					};
