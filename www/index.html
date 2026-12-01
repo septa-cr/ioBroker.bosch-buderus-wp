@@ -1212,9 +1212,10 @@
 								: mode === 'dhw'
 									? 'pill dhw'
 									: 'pill';
-					// The cylinder counts as filled when TW1 reaches the target temperature; the range is the last 10 K
+					// The cylinder counts as filled when TW1 reaches the target temperature; the range is the last 6 K
+					// (charging usually starts a few degrees below the target)
 					if (mode === 'dhw' && typeof values.tw1 === 'number' && typeof values.dhwSetpoint === 'number') {
-						var fill = Math.max(0, Math.min(1, (values.tw1 - (values.dhwSetpoint - 10)) / 10));
+						var fill = Math.max(0, Math.min(1, (values.tw1 - (values.dhwSetpoint - 6)) / 6));
 						// the soft edge of 6 % must lie completely outside of the pill at 0 % and at 100 %
 						modeElement.style.setProperty('--fill', Math.round(fill * 106 - 3) + '%');
 					} else {
