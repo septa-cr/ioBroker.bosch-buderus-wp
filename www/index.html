@@ -20,6 +20,8 @@
 				--hot: #c1502e;
 				--cold: #3b6fa3;
 				--off: #8a8378;
+				--defrost: #6b7f93;
+				--dhw: #3b6fa3;
 			}
 			@media (prefers-color-scheme: dark) {
 				:root:not([data-theme]) {
@@ -34,6 +36,8 @@
 					--hot: #e0795a;
 					--cold: #6aa0d6;
 					--off: #8a8378;
+					--defrost: #6f8296;
+					--dhw: #3f78b5;
 				}
 			}
 			:root[data-theme='dark'] {
@@ -48,6 +52,8 @@
 				--hot: #e0795a;
 				--cold: #6aa0d6;
 				--off: #8a8378;
+				--defrost: #6f8296;
+				--dhw: #3f78b5;
 			}
 			body {
 				margin: 0;
@@ -77,6 +83,9 @@
 			}
 			.pill {
 				display: inline-block;
+				box-sizing: border-box;
+				min-width: 9em;
+				text-align: center;
 				margin: 0;
 				padding: 6px 18px;
 				border-radius: 999px;
@@ -86,6 +95,17 @@
 			}
 			.pill.off {
 				background: var(--muted);
+			}
+			.pill.defrost {
+				background: var(--defrost);
+			}
+			/* hot water: blue, filled from the left with the colour of heating as the cylinder warms up (--fill) */
+			.pill.dhw {
+				background: linear-gradient(
+					90deg,
+					var(--accent) calc(var(--fill, 0%) - 3%),
+					var(--dhw) calc(var(--fill, 0%) + 3%)
+				);
 			}
 			.hint {
 				margin: 0;
@@ -112,7 +132,7 @@
 				display: none;
 			}
 			.navlink {
-				margin-left: auto;
+				margin-left: 8px;
 				padding: 6px 14px;
 				border: 1px solid var(--line);
 				border-radius: 999px;
@@ -180,6 +200,7 @@
 					font-size: 12px;
 				}
 				.navlink {
+					margin-left: auto;
 					padding: 2px 10px;
 					font-size: 12px;
 				}
@@ -1183,7 +1204,22 @@
 					var mode = Object.prototype.hasOwnProperty.call(MODES, data.mode) ? data.mode : 'unknown';
 					var values = data.values || {};
 					modeElement.textContent = t(MODES[mode]);
-					modeElement.className = mode === 'unknown' ? 'pill off' : 'pill';
+					modeElement.className =
+						mode === 'unknown'
+							? 'pill off'
+							: mode === 'defrost' || mode === 'passiveDefrost'
+								? 'pill defrost'
+								: mode === 'dhw'
+									? 'pill dhw'
+									: 'pill';
+					// The cylinder counts as filled when TW1 reaches the target temperature; the range is the last 10 K
+					if (mode === 'dhw' && typeof values.tw1 === 'number' && typeof values.dhwSetpoint === 'number') {
+						var fill = Math.max(0, Math.min(1, (values.tw1 - (values.dhwSetpoint - 10)) / 10));
+						// the soft edge of 6 % must lie completely outside of the pill at 0 % and at 100 %
+						modeElement.style.setProperty('--fill', Math.round(fill * 106 - 3) + '%');
+					} else {
+						modeElement.style.removeProperty('--fill');
+					}
 					hintElement.textContent = connected
 						? t(TEXT.updated) + ': ' + new Date().toLocaleTimeString(locale)
 						: t(TEXT.offline);
@@ -1209,6 +1245,7 @@
 				function showError() {
 					modeElement.textContent = t(MODES.unknown);
 					modeElement.className = 'pill off';
+					modeElement.style.removeProperty('--fill');
 					hintElement.textContent = t(TEXT.noData);
 					draw('other', {}, false);
 					rowsElement.textContent = '';
