@@ -200,6 +200,12 @@ This adapter is a private project and is not affiliated with Bosch Thermotechnik
 
 ## Changelog
 
+### 0.3.2 (2026-12-01)
+
+- (septa-cr) History charts: the lines are no longer redrawn at every renewal of the values, so the page stays calm; the default titles are empty (the page shows "Chart 1" to "Chart 4")
+- (septa-cr) Plant diagram and history charts: a button in the header leads to the other page
+- (septa-cr) Plant diagram: the status display has a fixed width, defrosting is greyish blue, and hot water is blue and fills with the colour of heating as the cylinder reaches the target temperature
+
 ### 0.3.1 (2026-11-29)
 
 - (septa-cr) History charts: each chart has a fixed number (1-4) and an "Active" checkbox in the settings
