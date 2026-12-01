@@ -189,14 +189,14 @@
             {
                 "n": "1",
                 "active": true,
-                "title": "Temperatures",
+                "title": "",
                 "type": "line",
                 "period": "720"
             },
             {
                 "n": "2",
                 "active": true,
-                "title": "Compressor",
+                "title": "",
                 "type": "line",
                 "period": "720"
             },

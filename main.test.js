@@ -1051,6 +1051,8 @@ describe('Dateien des Adapters', () => {
 		expect(tab.items.chartsList.items[1].type).to.equal('checkbox');
 		expect(ioPackage.native.chartsList.map(row => row.n)).to.deep.equal(['1', '2', '3', '4']);
 		expect(ioPackage.native.chartsList.every(row => row.active === true)).to.equal(true);
+		// Empty titles: the charts page shows "Chart 1" / "Diagramm 1" in the language of the page
+		expect(ioPackage.native.chartsList.every(row => row.title === '')).to.equal(true);
 		const periods = tab.items.chartsList.items.find(c => c.attr === 'period').options.map(o => o.value);
 		ioPackage.native.chartsList.forEach(row => {
 			expect(['line', 'bar'].includes(row.type)).to.equal(true);
