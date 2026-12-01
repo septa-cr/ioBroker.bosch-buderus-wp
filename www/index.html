@@ -111,6 +111,20 @@
 			.side[hidden] {
 				display: none;
 			}
+			.navlink {
+				margin-left: auto;
+				padding: 6px 14px;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				background: var(--card);
+				color: var(--ink);
+				font-size: 14px;
+				text-decoration: none;
+			}
+			.navlink:hover,
+			.navlink:focus-visible {
+				border-color: var(--accent);
+			}
 			.btn {
 				display: none;
 				margin-left: auto;
@@ -164,6 +178,17 @@
 					display: inline-block;
 					padding: 2px 10px;
 					font-size: 12px;
+				}
+				.navlink {
+					padding: 2px 10px;
+					font-size: 12px;
+				}
+				/* the note stands in its own line, the two buttons share the next line */
+				.hint {
+					flex-basis: 100%;
+				}
+				.btn {
+					margin-left: 0;
 				}
 				.svgbtn {
 					display: none;
@@ -332,6 +357,11 @@
 					class="btn"
 					type="button"
 				></button>
+				<a
+					id="navlink"
+					class="navlink"
+					href="charts.html"
+				></a>
 			</div>
 			<div class="layout">
 				<div class="wrap">
@@ -367,6 +397,7 @@
 				/** Texts of the page: [English, German] */
 				var TEXT = {
 					title: ['Plant diagram', 'Anlagenschema'],
+					navCharts: ['History charts', 'Verlaufsdiagramme'],
 					foot: [
 						'Drawn after the Buderus hydraulic scheme for WLW186i/176i with indoor unit TP70. There is no measured value for the return of the heating circuit and of the hot water cylinder; TC0 is the common return to the condenser.',
 						'Gezeichnet nach dem Hydraulikschema von Buderus für WLW186i/176i mit Inneneinheit TP70. Für den Rücklauf von Heizkreis und Warmwasserspeicher gibt es keinen eigenen Messwert; TC0 ist der gemeinsame Rücklauf zum Verflüssiger.',
@@ -1205,6 +1236,7 @@
 				}
 
 				document.documentElement.lang = german ? 'de' : 'en';
+				document.getElementById('navlink').textContent = t(TEXT.navCharts) + ' \u2192';
 				document.title = t(TEXT.title);
 				document.getElementById('title').textContent = t(TEXT.title);
 				var side = document.getElementById('side');

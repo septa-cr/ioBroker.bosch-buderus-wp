@@ -89,6 +89,9 @@
 				gap: 6px;
 				margin-left: auto;
 			}
+			a.chip {
+				text-decoration: none;
+			}
 			.chip {
 				border: 1px solid var(--line);
 				background: var(--card);
@@ -361,6 +364,11 @@
 					class="sub"
 					id="upd"
 				></span>
+				<a
+					class="chip"
+					id="navlink"
+					href="index.html"
+				></a>
 				<div
 					class="periods"
 					id="periods"
@@ -419,6 +427,7 @@
 				}
 				var TEXT = {
 					title: ['History charts', 'Verlaufsdiagramme'],
+					navSchema: ['Plant diagram', 'Anlagenschema'],
 					updated: ['Updated', 'Aktualisiert'],
 					custom: ['Custom range', 'Eigener Zeitraum'],
 					from: ['From', 'Von'],
@@ -1503,6 +1512,7 @@
 				document.documentElement.lang = german ? 'de' : 'en';
 				document.title = t(TEXT.title);
 				document.getElementById('title').textContent = t(TEXT.title);
+				document.getElementById('navlink').textContent = '\u2190 ' + t(TEXT.navSchema);
 				document.getElementById('lfrom').textContent = t(TEXT.from);
 				document.getElementById('lto').textContent = t(TEXT.to);
 				document.getElementById('rgo').textContent = t(TEXT.show);
