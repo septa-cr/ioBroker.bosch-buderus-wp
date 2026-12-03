@@ -22,6 +22,8 @@
 				--off: #8a8378;
 				--defrost: #6b7f93;
 				--dhw: #3b6fa3;
+				--pow: #a87408;
+				--mech: #4a7d6b;
 			}
 			@media (prefers-color-scheme: dark) {
 				:root:not([data-theme]) {
@@ -38,6 +40,8 @@
 					--off: #8a8378;
 					--defrost: #6f8296;
 					--dhw: #3f78b5;
+					--pow: #d9a441;
+					--mech: #7fb5a0;
 				}
 			}
 			:root[data-theme='dark'] {
@@ -54,6 +58,8 @@
 				--off: #8a8378;
 				--defrost: #6f8296;
 				--dhw: #3f78b5;
+				--pow: #d9a441;
+				--mech: #7fb5a0;
 			}
 			body {
 				margin: 0;
@@ -349,6 +355,29 @@
 			tr:last-child td {
 				border-bottom: none;
 			}
+			svg.li {
+				width: 1.25em;
+				height: 1.25em;
+				vertical-align: -0.25em;
+				margin-right: 0.55em;
+				fill: none;
+				stroke: var(--muted);
+				stroke-width: 1.7;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+			svg.li.hot {
+				stroke: var(--hot);
+			}
+			svg.li.cold {
+				stroke: var(--cold);
+			}
+			svg.li.pow {
+				stroke: var(--pow);
+			}
+			svg.li.mech {
+				stroke: var(--mech);
+			}
 			td.value {
 				text-align: right;
 				font-variant-numeric: tabular-nums;
@@ -447,43 +476,55 @@
 					unknown: ['Unknown', 'Unbekannt'],
 				};
 
-				/** Rows of the table: key in the data, label, unit */
+				/** Rows of the table: key in the data, label, unit, icon, colour of the icon */
 				var ROWS = [
-					['t1', ['Outdoor temperature T1', 'Außentemperatur T1'], '°C'],
-					['tl2', ['Evaporator air TL2', 'Verdampfer Luft TL2'], '°C'],
-					['ta4', ['Drip pan TA4', 'Kondensatwanne TA4'], '°C'],
-					['tr5', ['Suction gas TR5', 'Sauggas TR5'], '°C'],
-					['pl1', ['Low pressure temperature PL1', 'Niederdruck-Temperatur PL1'], '°C'],
-					['tr6', ['Hot gas TR6', 'Heißgas TR6'], '°C'],
-					['ph1', ['High pressure temperature PH1', 'Hochdruck-Temperatur PH1'], '°C'],
-					['tr3', ['Liquid line heating TR3', 'Flüssigkeitsleitung Heizen TR3'], '°C'],
-					['tr4', ['Liquid line cooling TR4', 'Flüssigkeitsleitung Kühlen TR4'], '°C'],
-					['tc3', ['Flow at the condenser TC3', 'Vorlauf am Verflüssiger TC3'], '°C'],
-					['tc0', ['Return (condenser inlet) TC0', 'Rücklauf (Eintritt Verflüssiger) TC0'], '°C'],
-					['tc1', ['Flow of the heat pump TC1', 'Vorlauf der Wärmepumpe TC1'], '°C'],
-					['t0', ['Heating flow T0', 'Vorlauf Heizung T0'], '°C'],
-					['tw1', ['Hot water cylinder TW1', 'Warmwasserspeicher TW1'], '°C'],
-					['compressorSpeed', ['Compressor speed', 'Verdichter Drehzahl'], '%'],
-					['compressorPower', ['Compressor power', 'Verdichter Leistung'], 'kW'],
-					['fanSpeed', ['Fan', 'Lüfter'], '%'],
-					['expansionValve', ['Expansion valve', 'Expansionsventil'], '%'],
-					['flowPc0', ['Flow pump PC0', 'Durchfluss Pumpe PC0'], 'l/h'],
-					['flowPc1', ['Flow pump PC1', 'Durchfluss Pumpe PC1'], 'l/h'],
-					['dhwValve', ['Hot water valve', 'Warmwasserventil'], 'switch'],
-					['fourwayValve', ['Four-way valve', 'Vierwegeventil'], 'switch'],
-					['heatingPump', ['Heating circuit pump', 'Heizkreispumpe'], 'switch'],
-					['flowSetpoint', ['Flow target temperature', 'Vorlauf-Solltemperatur'], '°C'],
-					['roomSetpoint', ['Room target temperature', 'Raum-Solltemperatur'], '°C'],
-					['systemPressure', ['System pressure', 'Systemdruck'], 'bar'],
-					['tr1', ['Compressor TR1', 'Verdichter TR1'], '°C'],
-					['pumpSpeedPc0', ['Speed pump PC0', 'Drehzahl Pumpe PC0'], '%'],
-					['roomTemp', ['Room temperature', 'Raumtemperatur'], '°C'],
-					['humidity', ['Humidity', 'Luftfeuchte'], '%'],
-					['dewPoint', ['Dew point', 'Taupunkt'], '°C'],
-					['dhwSetpoint', ['Hot water target temperature', 'Warmwasser-Solltemperatur'], '°C'],
-					['dhwHeatUp', ['Hot water heat-up', 'Warmwasser Aufheizen'], 'heatup'],
-					['heaterStatus', ['Additional heater', 'Zusatzheizer'], 'heater'],
-					['heaterPower', ['Additional heater power', 'Zusatzheizer Leistung'], 'W'],
+					['t1', ['Outdoor temperature T1', 'Außentemperatur T1'], '°C', 'sun', 'cold'],
+					['tl2', ['Evaporator air TL2', 'Verdampfer Luft TL2'], '°C', 'coil', 'cold'],
+					['ta4', ['Drip pan TA4', 'Kondensatwanne TA4'], '°C', 'tray', 'cold'],
+					['tr5', ['Suction gas TR5', 'Sauggas TR5'], '°C', 'thermo', 'cold'],
+					['pl1', ['Low pressure temperature PL1', 'Niederdruck-Temperatur PL1'], '°C', 'gauge', 'cold'],
+					['tr6', ['Hot gas TR6', 'Heißgas TR6'], '°C', 'thermo', 'hot'],
+					['ph1', ['High pressure temperature PH1', 'Hochdruck-Temperatur PH1'], '°C', 'gauge', 'hot'],
+					['tr3', ['Liquid line heating TR3', 'Flüssigkeitsleitung Heizen TR3'], '°C', 'thermo', 'hot'],
+					['tr4', ['Liquid line cooling TR4', 'Flüssigkeitsleitung Kühlen TR4'], '°C', 'thermo', 'cold'],
+					['tc3', ['Flow at the condenser TC3', 'Vorlauf am Verflüssiger TC3'], '°C', 'thermoOut', 'hot'],
+					[
+						'tc0',
+						['Return (condenser inlet) TC0', 'Rücklauf (Eintritt Verflüssiger) TC0'],
+						'°C',
+						'thermoIn',
+						'cold',
+					],
+					['tc1', ['Flow of the heat pump TC1', 'Vorlauf der Wärmepumpe TC1'], '°C', 'thermoOut', 'hot'],
+					['t0', ['Heating flow T0', 'Vorlauf Heizung T0'], '°C', 'radiator', 'hot'],
+					['tw1', ['Hot water cylinder TW1', 'Warmwasserspeicher TW1'], '°C', 'dhw', 'cold'],
+					['compressorSpeed', ['Compressor speed', 'Verdichter Drehzahl'], '%', 'compressor', 'mech'],
+					['compressorPower', ['Compressor power', 'Verdichter Leistung'], 'kW', 'bolt', 'pow'],
+					['fanSpeed', ['Fan', 'Lüfter'], '%', 'fan', 'mech'],
+					['expansionValve', ['Expansion valve', 'Expansionsventil'], '%', 'expansion', 'mech'],
+					['flowPc0', ['Flow pump PC0', 'Durchfluss Pumpe PC0'], 'l/h', 'flow', 'mech'],
+					['flowPc1', ['Flow pump PC1', 'Durchfluss Pumpe PC1'], 'l/h', 'flow', 'mech'],
+					['dhwValve', ['Hot water valve', 'Warmwasserventil'], 'switch', 'valve3', 'cold'],
+					['fourwayValve', ['Four-way valve', 'Vierwegeventil'], 'switch', 'valve4', 'mech'],
+					['heatingPump', ['Heating circuit pump', 'Heizkreispumpe'], 'switch', 'pump', 'mech'],
+					['flowSetpoint', ['Flow target temperature', 'Vorlauf-Solltemperatur'], '°C', 'target', 'plain'],
+					['roomSetpoint', ['Room target temperature', 'Raum-Solltemperatur'], '°C', 'target', 'plain'],
+					['systemPressure', ['System pressure', 'Systemdruck'], 'bar', 'gauge', 'cold'],
+					['tr1', ['Compressor TR1', 'Verdichter TR1'], '°C', 'thermo', 'hot'],
+					['pumpSpeedPc0', ['Speed pump PC0', 'Drehzahl Pumpe PC0'], '%', 'pump', 'mech'],
+					['roomTemp', ['Room temperature', 'Raumtemperatur'], '°C', 'house', 'hot'],
+					['humidity', ['Humidity', 'Luftfeuchte'], '%', 'drop', 'cold'],
+					['dewPoint', ['Dew point', 'Taupunkt'], '°C', 'dew', 'cold'],
+					[
+						'dhwSetpoint',
+						['Hot water target temperature', 'Warmwasser-Solltemperatur'],
+						'°C',
+						'target',
+						'plain',
+					],
+					['dhwHeatUp', ['Hot water heat-up', 'Warmwasser Aufheizen'], 'heatup', 'flame', 'hot'],
+					['heaterStatus', ['Additional heater', 'Zusatzheizer'], 'heater', 'heater', 'pow'],
+					['heaterPower', ['Additional heater power', 'Zusatzheizer Leistung'], 'W', 'bolt', 'pow'],
 				];
 
 				/** Icons (28 x 28) */
@@ -506,6 +547,37 @@
 					dhw: '<rect x="7" y="3" width="14" height="22" rx="6"/><path d="M11 8 H17 V12 H11 V16 H17 V20 H11"/>',
 					heater: '<path d="M3 14 H7 L9 7 L13 21 L17 7 L21 21 L23 14 H25"/>',
 					tap: '<path d="M3 10 H15 C19 10 21 12 21 15 V16 M9 10 V6 M5 6 H13"/><path d="M21 19 C19 22 19 24 21 25 C23 24 23 22 21 19 Z"/>',
+				};
+
+				/** Small icons for the table (24 x 24); the ones of the diagram (28 x 28) are scaled down */
+				var scaled = function (icon) {
+					return '<g transform="scale(0.857)">' + icon + '</g>';
+				};
+				var LIST_ICONS = {
+					thermo: '<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+					thermoOut: '<path d="M7 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M14 8h7M18 5l3 3-3 3"/>',
+					thermoIn:
+						'<path d="M7 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M21 8h-7M17 5l-3 3 3 3"/>',
+					sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+					tray: '<path d="M12 3c2.5 3.3 4.2 5.4 4.2 7.6a4.2 4.2 0 0 1-8.4 0C7.8 8.4 9.5 6.3 12 3z"/><path d="M4 17h16l-2 4H6z"/>',
+					gauge: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/><path d="M4 18h16"/>',
+					bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+					flame: '<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/>',
+					house: '<path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/>',
+					drop: '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',
+					dew: '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
+					flow: '<path d="M3 12h15"/><path d="M14 7l5 5-5 5"/>',
+					valve4: '<path d="M3 8l9 4-9 4z M21 8l-9 4 9 4z M8 3l4 9 4-9z M8 21l4-9 4 9z"/>',
+					target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+					fan: scaled(ICONS.fan),
+					coil: scaled(ICONS.coil),
+					compressor: scaled(ICONS.compressor),
+					expansion: scaled(ICONS.expansion),
+					pump: scaled(ICONS.pump),
+					valve3: scaled(ICONS.valve3),
+					radiator: scaled(ICONS.radiator),
+					dhw: scaled(ICONS.dhw),
+					heater: scaled(ICONS.heater),
 				};
 
 				var instance = new URLSearchParams(location.search).get('instance');
@@ -1234,7 +1306,12 @@
 						var tr = document.createElement('tr');
 						var name = document.createElement('td');
 						var value = document.createElement('td');
-						name.textContent = t(row[1]);
+						var icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+						icon.setAttribute('viewBox', '0 0 24 24');
+						icon.setAttribute('class', 'li ' + row[4]);
+						icon.innerHTML = LIST_ICONS[row[3]] || '';
+						name.appendChild(icon);
+						name.appendChild(document.createTextNode(t(row[1])));
 						value.className = 'value';
 						value.textContent = format(values[row[0]], row[2]);
 						tr.appendChild(name);
