@@ -1441,10 +1441,16 @@
 					);
 				}
 				function drawAll() {
+					chartsEl.style.marginTop = '';
 					fit();
 					cards.forEach(draw);
 					fit();
 					cards.forEach(draw);
+					if (only !== null && plotHeight) {
+						// Single chart: centre it vertically in the free space below the header
+						var free = window.innerHeight - document.querySelector('main').offsetHeight - 18;
+						chartsEl.style.marginTop = Math.max(0, Math.floor(free / 2)) + 'px';
+					}
 				}
 				function loadAll() {
 					cards.forEach(loadChart);
