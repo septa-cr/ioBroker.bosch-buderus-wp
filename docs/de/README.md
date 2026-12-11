@@ -48,6 +48,8 @@ Der Token wird **einmalig** mit den Werten `Login` und `Pass` vom Aufkleber bzw.
 
 ### Möglichkeit 1: direkt in den Einstellungen des Adapters (empfohlen)
 
+Die Instanz des Adapters muss dafür laufen (grün in der Instanzliste), denn die laufende Instanz fordert den Token an.
+
 1. Trage in den Einstellungen die **IP-Adresse** des MX400 ein.
 2. Gib **Login** und **Pass** ein (Bindestriche werden automatisch entfernt). Diese beiden Werte werden nicht gespeichert.
 3. Drücke die Tasten **WLAN** und **Wireless** am MX400 eine Sekunde lang gleichzeitig. Die LEDs blinken kurz blau.

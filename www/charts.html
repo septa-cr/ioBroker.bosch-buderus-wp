@@ -178,6 +178,43 @@
 				gap: 6px 14px;
 				margin-bottom: 4px;
 			}
+			.ct {
+				flex: 1 1 100%;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 10px;
+			}
+			.expand {
+				flex: none;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 30px;
+				height: 30px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--card);
+				color: var(--muted);
+				cursor: pointer;
+			}
+			.expand:hover {
+				color: var(--ink);
+				border-color: var(--muted);
+			}
+			.expand:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
+			}
+			.expand svg {
+				width: 16px;
+				height: 16px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 1.8;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
 			.ch h2 {
 				display: flex;
 				align-items: center;
@@ -434,6 +471,8 @@
 					to: ['To', 'Bis'],
 					show: ['Show', 'Anzeigen'],
 					chart: ['Chart', 'Diagramm'],
+					allCharts: ['All charts', 'Alle Diagramme'],
+					expand: ['Open this chart in a new window', 'Dieses Diagramm in einem neuen Fenster \u00f6ffnen'],
 					line: ['Line', 'Linie'],
 					bar: ['Bars', 'Balken'],
 					loading: ['Loading …', 'Lade …'],
@@ -483,6 +522,11 @@
 					instance = '0';
 				}
 				var prefix = 'bosch-buderus-wp.' + instance + '.';
+				// With ?chart=N the page shows only the chart with the number N (opened by the button of a chart)
+				var only = new URLSearchParams(location.search).get('chart');
+				if (!/^\d+$/.test(only || '')) {
+					only = null;
+				}
 
 				var chartsEl = document.getElementById('charts');
 				var msgEl = document.getElementById('msg');
@@ -787,7 +831,10 @@
 					head.className = 'ch';
 					var h = document.createElement('h2');
 					h.textContent = def.title || t(TEXT.chart) + ' ' + (def.n || index + 1);
-					head.appendChild(h);
+					var top = document.createElement('div');
+					top.className = 'ct';
+					top.appendChild(h);
+					head.appendChild(top);
 					var legend = document.createElement('div');
 					legend.className = 'legend';
 					head.appendChild(legend);
@@ -815,6 +862,20 @@
 					});
 					head.appendChild(seg);
 					el.appendChild(head);
+					if (only === null) {
+						var open = document.createElement('a');
+						open.className = 'expand';
+						open.target = '_blank';
+						open.rel = 'noopener';
+						open.href = location.pathname + '?instance=' + instance + '&chart=' + (def.n || index + 1);
+						open.title = t(TEXT.expand);
+						open.setAttribute('aria-label', t(TEXT.expand));
+						var icon = mk('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, open);
+						mk('path', { d: 'M14 4h6v6' }, icon);
+						mk('path', { d: 'M20 4l-9 9' }, icon);
+						mk('path', { d: 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5' }, icon);
+						top.appendChild(open);
+					}
 					var plot = document.createElement('div');
 					plot.className = 'plot';
 					el.appendChild(plot);
@@ -1369,7 +1430,15 @@
 					var used = main.offsetHeight - chartsEl.offsetHeight + 16;
 					var avail = window.innerHeight - used - (rows - 1) * 12;
 					var chrome = cards[0].el.offsetHeight - cards[0].plot.offsetHeight;
-					plotHeight = Math.max(150, Math.min(380, Math.floor(avail / rows - chrome)));
+					plotHeight = Math.floor(avail / rows - chrome);
+					// Single chart: two thirds of the free window height
+					plotHeight = Math.max(
+						150,
+						Math.min(
+							only === null ? 380 : 1000,
+							only === null ? plotHeight : Math.floor((plotHeight * 2) / 3),
+						),
+					);
 				}
 				function drawAll() {
 					fit();
@@ -1478,7 +1547,22 @@
 								showMessage(t(TEXT.noSocket));
 								return;
 							}
-							cards = data.charts.map(function (def, index) {
+							var list = data.charts.map(function (def, index) {
+								return { def: def, index: index };
+							});
+							if (only !== null) {
+								var match = list.filter(function (entry) {
+									return String(entry.def.n || entry.index + 1) === only;
+								});
+								if (match.length) {
+									list = match;
+								} else {
+									only = null;
+								}
+							}
+							cards = list.map(function (entry) {
+								var def = entry.def;
+								var index = entry.index;
 								def.series = def.series.map(function (s) {
 									return { id: s.id, name: s.name || s.id, unit: s.unit || '' };
 								});
@@ -1490,6 +1574,14 @@
 								def.type = def.type === 'bar' ? 'bar' : 'line';
 								return buildCard(def, index);
 							});
+							if (only !== null) {
+								// Single chart: the button leads back to all charts
+								var back = document.getElementById('navlink');
+								back.href = location.pathname + '?instance=' + instance;
+								back.textContent = '\u2190 ' + t(TEXT.allCharts);
+								document.title =
+									cards[0].el.querySelector('h2').textContent + ' \u2013 ' + t(TEXT.title);
+							}
 							document.getElementById('foot').textContent = t(TEXT.source) + ': ' + data.history;
 							buildPeriods();
 							drawAll();
