@@ -497,6 +497,20 @@
 					],
 					['tc1', ['Flow of the heat pump TC1', 'Vorlauf der Wärmepumpe TC1'], '°C', 'thermoOut', 'hot'],
 					['t0', ['Heating flow T0', 'Vorlauf Heizung T0'], '°C', 'radiator', 'hot'],
+					[
+						'spreadCond',
+						['Spread condenser (TC3-TC0)', 'Spreizung Verflüssiger (TC3-TC0)'],
+						'K',
+						'spread',
+						'pow',
+					],
+					[
+						'spreadHp',
+						['Spread heat pump (TC1-TC0)', 'Spreizung Wärmepumpe (TC1-TC0)'],
+						'K',
+						'spread',
+						'pow',
+					],
 					['tw1', ['Hot water cylinder TW1', 'Warmwasserspeicher TW1'], '°C', 'dhw', 'cold'],
 					['compressorSpeed', ['Compressor speed', 'Verdichter Drehzahl'], '%', 'compressor', 'mech'],
 					['compressorPower', ['Compressor power', 'Verdichter Leistung'], 'kW', 'bolt', 'pow'],
@@ -555,6 +569,7 @@
 				};
 				var LIST_ICONS = {
 					thermo: '<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+					spread: '<path d="M5 4h14M5 20h14"/><path d="M12 8v8"/><path d="M9.5 10.5L12 8l2.5 2.5"/><path d="M9.5 13.5L12 16l2.5-2.5"/>',
 					thermoOut: '<path d="M7 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M14 8h7M18 5l3 3-3 3"/>',
 					thermoIn:
 						'<path d="M7 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M21 8h-7M17 5l-3 3 3 3"/>',
@@ -1185,8 +1200,21 @@
 					label(695, 180, [defrost ? suctionText : hotGasText], 'middle');
 					label(612, 330, ['TR3 ' + v('tr3') + ' °C'], 'middle');
 					label(348, 330, ['TR4 ' + v('tr4') + ' °C'], 'middle');
-					label(690, 454, ['TC3 ' + t(['flow', 'Vorlauf']) + ' ' + v('tc3') + ' °C'], 'end');
-					label(878, 454, ['TC0 ' + t(['return heat pump', 'Rücklauf Wärmepumpe']), v('tc0') + ' °C'], 'end');
+					label(690, 440, ['TC3 ' + t(['flow', 'Vorlauf']) + ' ' + v('tc3') + ' °C'], 'end');
+					label(878, 440, ['TC0 ' + t(['return heat pump', 'Rücklauf Wärmepumpe']), v('tc0') + ' °C'], 'end');
+					if (has('spreadCond') || has('spreadHp')) {
+						// exactly between the red flow pipe (x 700) and the blue return pipe (x 890)
+						var spread = t(['Spread', 'Spreizung']);
+						label(
+							795,
+							506,
+							[
+								has('spreadCond') ? spread + ' TC3-TC0  ' + v('spreadCond') + ' K' : null,
+								has('spreadHp') ? spread + ' TC1-TC0  ' + v('spreadHp') + ' K' : null,
+							].filter(Boolean),
+							'middle',
+						);
+					}
 					label(690, 666, ['TC1 ' + t(['flow', 'Vorlauf']) + ' ' + v('tc1') + ' °C'], 'end');
 					label(212, 730, ['T0 ' + t(['flow heating circuit', 'Vorlauf Heizkreis']), v('t0') + ' °C']);
 					label(272, 836, [
@@ -1266,6 +1294,29 @@
 				 * @param {any} data - Data of the diagram (calculated.schema)
 				 * @param {boolean} connected - Is the adapter connected to the gateway?
 				 */
+				/**
+				 * Adds the spreads: at the condenser (flow TC3 minus return TC0) and of the heat pump (flow TC1 minus
+				 * return TC0). They only mean something while the heat pump heats or charges hot water: while
+				 * defrosting the flow is reversed.
+				 *
+				 * @param {Record<string, any>} source - Values from the data
+				 * @param {string} mode - Operating state
+				 * @returns {Record<string, any>} Copy of the values with spreadCond and spreadHp (null if not meaningful)
+				 */
+				function spreads(source, mode) {
+					var result = Object.assign({}, source);
+					function diff(flow, back) {
+						// a negative value is no real spread (for example right after a change of the operating state)
+						return typeof flow === 'number' && typeof back === 'number' && flow >= back
+							? Math.round((flow - back) * 10) / 10
+							: null;
+					}
+					var active = mode === 'heating' || mode === 'dhw';
+					result.spreadCond = active ? diff(source.tc3, source.tc0) : null;
+					result.spreadHp = active ? diff(source.tc1, source.tc0) : null;
+					return result;
+				}
+
 				function render(data, connected) {
 					// Appearance chosen in the adapter settings; without a choice the page follows the browser
 					if (data.theme === 'light' || data.theme === 'dark') {
@@ -1274,7 +1325,7 @@
 						document.documentElement.removeAttribute('data-theme');
 					}
 					var mode = Object.prototype.hasOwnProperty.call(MODES, data.mode) ? data.mode : 'unknown';
-					var values = data.values || {};
+					var values = spreads(data.values || {}, mode);
 					modeElement.textContent = t(MODES[mode]);
 					modeElement.className =
 						mode === 'unknown'
