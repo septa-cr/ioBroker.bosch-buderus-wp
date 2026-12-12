@@ -20,6 +20,7 @@
 				--s2: #3b6fa3;
 				--s3: #9a7a12;
 				--s4: #3f8a5a;
+				--s5: #7a5aa6;
 			}
 			@media (prefers-color-scheme: dark) {
 				:root:not([data-theme]) {
@@ -34,6 +35,7 @@
 					--s2: #6aa0d6;
 					--s3: #d9b24a;
 					--s4: #7bb88a;
+					--s5: #b497dc;
 				}
 			}
 			:root[data-theme='dark'] {
@@ -48,6 +50,7 @@
 				--s2: #6aa0d6;
 				--s3: #d9b24a;
 				--s4: #7bb88a;
+				--s5: #b497dc;
 			}
 			* {
 				box-sizing: border-box;
@@ -506,7 +509,7 @@
 					[10080, '7 days', '7 Tage'],
 				];
 				var POINTS = 300;
-				var COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
+				var COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
 				var DAYS = [
 					['Sun', 'So'],
 					['Mon', 'Mo'],
@@ -894,7 +897,7 @@
 				function dotElement(j) {
 					var dot = document.createElement('i');
 					dot.className = 'dot';
-					dot.style.background = COLORS[j % 4];
+					dot.style.background = COLORS[j % COLORS.length];
 					return dot;
 				}
 
@@ -1144,8 +1147,8 @@
 						var g = mk('linearGradient', { id: gid + j, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
 						var a = mk('stop', { offset: '0%' }, g);
 						var b = mk('stop', { offset: '100%' }, g);
-						a.style.stopColor = COLORS[j % 4];
-						b.style.stopColor = COLORS[j % 4];
+						a.style.stopColor = COLORS[j % COLORS.length];
+						b.style.stopColor = COLORS[j % COLORS.length];
 						a.style.stopOpacity = bars ? 1 : def.series.length > 1 ? 0.2 : 0.32;
 						b.style.stopOpacity = bars ? 0.55 : 0;
 					});
@@ -1210,7 +1213,11 @@
 							}
 							segments.forEach(function (P, si) {
 								if (P.length === 1) {
-									mk('circle', { cx: P[0][0], cy: P[0][1], r: 2.5, fill: COLORS[j % 4] }, svg);
+									mk(
+										'circle',
+										{ cx: P[0][0], cy: P[0][1], r: 2.5, fill: COLORS[j % COLORS.length] },
+										svg,
+									);
 									return;
 								}
 								var d = smooth(P);
@@ -1242,7 +1249,7 @@
 										d: d,
 										pathLength: 1,
 										fill: 'none',
-										stroke: COLORS[j % 4],
+										stroke: COLORS[j % COLORS.length],
 										'stroke-width': 2.2,
 										'stroke-linejoin': 'round',
 										'stroke-linecap': 'round',
@@ -1254,7 +1261,13 @@
 									var eg = mk('g', { class: 'endp' }, svg);
 									mk(
 										'circle',
-										{ cx: last[0], cy: last[1], r: 8, fill: COLORS[j % 4], 'fill-opacity': 0.2 },
+										{
+											cx: last[0],
+											cy: last[1],
+											r: 8,
+											fill: COLORS[j % COLORS.length],
+											'fill-opacity': 0.2,
+										},
 										eg,
 									);
 									mk(
@@ -1263,7 +1276,7 @@
 											cx: last[0],
 											cy: last[1],
 											r: 4,
-											fill: COLORS[j % 4],
+											fill: COLORS[j % COLORS.length],
 											stroke: 'var(--card)',
 											'stroke-width': 2,
 										},
@@ -1328,7 +1341,7 @@
 							'circle',
 							{
 								r: 4,
-								fill: COLORS[j % 4],
+								fill: COLORS[j % COLORS.length],
 								stroke: 'var(--card)',
 								'stroke-width': 2,
 								visibility: 'hidden',
@@ -1396,7 +1409,7 @@
 							var line = document.createElement('div');
 							var dot = document.createElement('i');
 							dot.className = 'dot';
-							dot.style.background = COLORS[row[0] % 4];
+							dot.style.background = COLORS[row[0] % COLORS.length];
 							line.appendChild(dot);
 							line.appendChild(document.createTextNode(series.name + ': '));
 							var value = document.createElement('b');

@@ -735,8 +735,10 @@ describe('Anlagenschema', () => {
 			expect(data.charts[2].period).to.equal(10);
 		});
 
-		it('nimmt höchstens vier Datenpunkte je Diagramm und liefert ohne Einstellungen keine Diagramme', () => {
+		it('nimmt höchstens fünf Datenpunkte je Diagramm, meldet weitere und liefert ohne Einstellungen keine Diagramme', () => {
 			const chartsSeries = [];
+			/** @type {Array<[number, number]>} */
+			const reported = [];
 			for (let i = 0; i < 6; i++) {
 				chartsSeries.push({ chart: '1', id: `bosch-buderus-wp.0.x${i}` });
 			}
@@ -744,8 +746,11 @@ describe('Anlagenschema', () => {
 				{ chartsHistory: 'history.0', chartsList: [{ title: 'A', type: 'line', period: '60' }], chartsSeries },
 				new Map(),
 				'auto',
+				(chart, count) => reported.push([chart, count]),
 			);
-			expect(data.charts[0].series.length).to.equal(4);
+			expect(data.charts[0].series.length).to.equal(5);
+			// the too many data points are reported once for the chart
+			expect(reported).to.deep.equal([[1, 6]]);
 			expect(h.buildChartsData({}, new Map(), 'auto').charts.length).to.equal(0);
 			expect(h.buildChartsData(undefined, new Map(), 'auto').history).to.equal('');
 		});

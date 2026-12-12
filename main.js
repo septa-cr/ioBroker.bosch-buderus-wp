@@ -484,7 +484,7 @@ function buildSchemaData(latest, theme, animation) {
 /** Periods (minutes) that can be chosen for a chart, and the limits of the charts page */
 const CHART_PERIODS = [10, 60, 360, 720, 1440, 2880, 10080];
 const MAX_CHARTS = 4;
-const MAX_CHART_SERIES = 4;
+const MAX_CHART_SERIES = 5;
 
 /**
  * Builds the data for the history charts page from the settings. The page reads it from the data point
@@ -493,9 +493,10 @@ const MAX_CHART_SERIES = 4;
  * @param {Record<string, any>} config - Adapter settings (chartsHistory, chartsList, chartsSeries)
  * @param {Map<string, { name?: string, unit?: string }>} infos - Name and unit of the chosen data points
  * @param {string} theme - Appearance of the pages ('auto', 'light' or 'dark')
+ * @param {(chart: number, count: number) => void} [onTooMany] - Called for a chart with more data points than can be shown
  * @returns {{ v: number, theme: string, history: string, charts: Array<Record<string, any>> }} Data for the page
  */
-function buildChartsData(config, infos, theme) {
+function buildChartsData(config, infos, theme, onTooMany) {
 	const history = typeof config?.chartsHistory === 'string' ? config.chartsHistory.trim() : '';
 	const rows = Array.isArray(config?.chartsList) ? config.chartsList : [];
 	const points = Array.isArray(config?.chartsSeries) ? config.chartsSeries : [];
@@ -505,24 +506,23 @@ function buildChartsData(config, infos, theme) {
 		if (row?.active === false) {
 			return;
 		}
-		const series = points
-			.filter(
-				(/** @type {any} */ entry) =>
-					String(entry?.chart) === String(index + 1) &&
-					typeof entry?.id === 'string' &&
-					entry.id.trim() !== '',
-			)
-			.slice(0, MAX_CHART_SERIES)
-			.map((/** @type {any} */ entry) => {
-				const id = entry.id.trim();
-				const info = infos.get(id);
-				const own = typeof entry.name === 'string' ? entry.name.trim() : '';
-				return {
-					id,
-					name: own || info?.name || id.split('.').pop() || id,
-					unit: info?.unit ?? '',
-				};
-			});
+		const assigned = points.filter(
+			(/** @type {any} */ entry) =>
+				String(entry?.chart) === String(index + 1) && typeof entry?.id === 'string' && entry.id.trim() !== '',
+		);
+		if (assigned.length > MAX_CHART_SERIES && typeof onTooMany === 'function') {
+			onTooMany(index + 1, assigned.length);
+		}
+		const series = assigned.slice(0, MAX_CHART_SERIES).map((/** @type {any} */ entry) => {
+			const id = entry.id.trim();
+			const info = infos.get(id);
+			const own = typeof entry.name === 'string' ? entry.name.trim() : '';
+			return {
+				id,
+				name: own || info?.name || id.split('.').pop() || id,
+				unit: info?.unit ?? '',
+			};
+		});
 		if (!series.length) {
 			return;
 		}
@@ -1221,7 +1221,11 @@ class BoschBuderusWp extends utils.Adapter {
 					unit: typeof common?.unit === 'string' ? common.unit : '',
 				});
 			}
-			const data = buildChartsData(this.config, infos, this.schemaTheme);
+			const data = buildChartsData(this.config, infos, this.schemaTheme, (chart, count) =>
+				this.log.warn(
+					`History charts: ${count} data points are assigned to chart ${chart}, but only ${MAX_CHART_SERIES} are shown. The others are ignored.`,
+				),
+			);
 			if (data.history && data.charts.length) {
 				await this.setValue(id, names.calculated.charts, JSON.stringify(data), 'string', 'json');
 			} else if (await this.getObjectAsync(id)) {
