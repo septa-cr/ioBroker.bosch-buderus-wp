@@ -66,6 +66,7 @@
     "Chart": "Diagramm",
     "Add data point": "Datenpunkt hinzufügen",
     "Display name (optional)": "Anzeigename (optional)",
-    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Ein Diagramm wird angezeigt, wenn es aktiv ist und ihm mindestens ein Datenpunkt zugeordnet ist. Den Zeitraum kannst du auch auf der Diagrammseite selbst ändern.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself. Choose 'Off' to keep a data point in the table without showing it.": "Ein Diagramm wird angezeigt, wenn es aktiv ist und ihm mindestens ein Datenpunkt zugeordnet ist. Den Zeitraum kannst du auch auf der Diagrammseite selbst ändern. Mit 'Aus' bleibt ein Datenpunkt in der Tabelle, wird aber nicht angezeigt.",
+    "Off": "Aus",
     "Open history charts": "Verlaufsdiagramme öffnen"
 }

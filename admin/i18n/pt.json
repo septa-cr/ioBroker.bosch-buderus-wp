@@ -66,6 +66,7 @@
     "Chart": "Gráfico",
     "Add data point": "Adicionar ponto de dados",
     "Display name (optional)": "Nome apresentado (opcional)",
-    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Um gráfico é mostrado se estiver ativo e lhe estiver atribuído pelo menos um ponto de dados. O período também pode ser alterado na própria página de gráficos.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself. Choose 'Off' to keep a data point in the table without showing it.": "Um gráfico é mostrado se estiver ativo e lhe estiver atribuído pelo menos um ponto de dados. O período também pode ser alterado na própria página de gráficos. Com «Desativado», um ponto de dados permanece na tabela sem ser mostrado.",
+    "Off": "Desativado",
     "Open history charts": "Abrir gráficos de histórico"
 }

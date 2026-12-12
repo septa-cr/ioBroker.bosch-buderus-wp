@@ -66,6 +66,7 @@
     "Chart": "Chart",
     "Add data point": "Add data point",
     "Display name (optional)": "Display name (optional)",
-    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself. Choose 'Off' to keep a data point in the table without showing it.": "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself. Choose 'Off' to keep a data point in the table without showing it.",
+    "Off": "Off",
     "Open history charts": "Open history charts"
 }

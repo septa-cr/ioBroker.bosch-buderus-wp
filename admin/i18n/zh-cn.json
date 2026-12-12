@@ -66,6 +66,7 @@
     "Chart": "图表",
     "Add data point": "添加数据点",
     "Display name (optional)": "显示名称(可选)",
-    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "只要图表已启用且至少分配了一个数据点,就会显示该图表。时间段也可以在图表页面上直接更改。",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself. Choose 'Off' to keep a data point in the table without showing it.": "只要图表已启用且至少分配了一个数据点,就会显示该图表。时间段也可以在图表页面上直接更改。选择“关闭”后,数据点会保留在表格中但不显示。",
+    "Off": "关闭",
     "Open history charts": "打开历史图表"
 }

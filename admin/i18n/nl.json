@@ -66,6 +66,7 @@
     "Chart": "Grafiek",
     "Add data point": "Gegevenspunt toevoegen",
     "Display name (optional)": "Weergavenaam (optioneel)",
-    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Een grafiek wordt getoond als deze actief is en er minstens één gegevenspunt aan is toegewezen. De periode kun je ook op de grafiekpagina zelf wijzigen.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself. Choose 'Off' to keep a data point in the table without showing it.": "Een grafiek wordt getoond als deze actief is en er minstens één gegevenspunt aan is toegewezen. De periode kun je ook op de grafiekpagina zelf wijzigen. Met 'Uit' blijft een gegevenspunt in de tabel staan zonder te worden getoond.",
+    "Off": "Uit",
     "Open history charts": "Verloopgrafieken openen"
 }

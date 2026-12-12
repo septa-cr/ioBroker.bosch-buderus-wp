@@ -66,6 +66,7 @@
     "Chart": "Wykres",
     "Add data point": "Dodaj punkt danych",
     "Display name (optional)": "Wyświetlana nazwa (opcjonalnie)",
-    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Wykres jest wyświetlany, jeśli jest aktywny i przypisano do niego co najmniej jeden punkt danych. Okres można też zmienić na samej stronie wykresów.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself. Choose 'Off' to keep a data point in the table without showing it.": "Wykres jest wyświetlany, jeśli jest aktywny i przypisano do niego co najmniej jeden punkt danych. Okres można też zmienić na samej stronie wykresów. Przy wyborze „Wyłączone” punkt danych zostaje w tabeli, ale nie jest wyświetlany.",
+    "Off": "Wyłączone",
     "Open history charts": "Otwórz wykresy historii"
 }

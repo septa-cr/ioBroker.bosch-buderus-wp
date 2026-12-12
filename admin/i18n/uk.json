@@ -66,6 +66,7 @@
     "Chart": "Діаграма",
     "Add data point": "Додати точку даних",
     "Display name (optional)": "Відображувана назва (необов’язково)",
-    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.": "Діаграма відображається, якщо вона увімкнена і їй призначено принаймні одну точку даних. Період також можна змінити на самій сторінці діаграм.",
+    "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself. Choose 'Off' to keep a data point in the table without showing it.": "Діаграма відображається, якщо вона увімкнена і їй призначено принаймні одну точку даних. Період також можна змінити на самій сторінці діаграм. Якщо вибрати «Вимк.», точка даних залишається в таблиці, але не відображається.",
+    "Off": "Вимк.",
     "Open history charts": "Відкрити діаграми історії"
 }

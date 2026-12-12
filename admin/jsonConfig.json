@@ -564,6 +564,10 @@
                                 {
                                     "label": "4",
                                     "value": "4"
+                                },
+                                {
+                                    "label": "Off",
+                                    "value": "0"
                                 }
                             ],
                             "default": "1"
@@ -579,7 +583,7 @@
                 },
                 "_chartsNote": {
                     "type": "staticText",
-                    "text": "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself.",
+                    "text": "A chart is shown if it is active and at least one data point is assigned to it. The period can also be changed on the charts page itself. Choose 'Off' to keep a data point in the table without showing it.",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
