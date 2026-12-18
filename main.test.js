@@ -929,7 +929,7 @@ describe('Diagnosebericht', () => {
 		const { adapter, written } = createDiagnosisAdapter(true);
 		adapter.recordDiagnosis('/gateway/brand', { value: 'Buderus' });
 		adapter.recordDiagnosis('/gibt/es/nicht', { value: 1 });
-		adapter.recordDiagnosis('/devices/device1/type', { value: 'XLOW_RF', allowedValues: ['ETRV', 'XLOW_RF'] });
+		adapter.recordDiagnosis('/devices/device1/type', { value: 'NEW_TYPE', allowedValues: ['ETRV', 'NEW_TYPE'] });
 		await adapter.writeDiagnosis();
 
 		expect(written.length).to.equal(1);
@@ -940,7 +940,7 @@ describe('Diagnosebericht', () => {
 		expect(report.pathsQueried).to.equal(3);
 		expect(report.gateway).to.deep.equal({ '/gateway/brand': 'Buderus' });
 		expect(report.unnamedPaths).to.deep.equal(['/gibt/es/nicht']);
-		expect(report.valuesWithoutText).to.deep.equal({ '/devices/device1/type': ['XLOW_RF'] });
+		expect(report.valuesWithoutText).to.deep.equal({ '/devices/device1/type': ['NEW_TYPE'] });
 	});
 
 	it('speichert keine Messwerte', async () => {
