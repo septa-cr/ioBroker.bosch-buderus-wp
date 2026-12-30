@@ -202,6 +202,11 @@ This adapter is a private project and is not affiliated with Bosch Thermotechnik
 
 ## Changelog
 
+### 0.3.4 (2026-12-30)
+
+- (septa-cr) Documentation: new link to the manufacturer's guide for the local API (Bosch moved it to its developer portal); the button in the settings opens the new page
+- (septa-cr) Copyright year updated
+
 ### 0.3.3 (2026-12-18)
 
 - (septa-cr) Plant diagram: coloured icons in front of the values in the value list; the heat spreads TC3-TC0 and TC1-TC0 are shown in the diagram and in the list
