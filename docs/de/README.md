@@ -80,7 +80,7 @@ Kurzfassung der Herstelleranleitung:
 
 5. Kopiere den Wert von `access_token` aus der Antwort und trage ihn im Feld *API-Token* ein.
 
-Die vollständige Anleitung mit Fehlerbehebung: [K 40 RF API-Dokumentation (Bosch Home Comfort)](https://github.com/bosch-home-comfort/api-docs/blob/main/docs/k-40-rf.md)
+Die Anleitung des Herstellers zur lokalen API: [K 40 RF Open Local API (Bosch Home Comfort)](https://developer.bosch-homecomfortgroup.com/developer/k40/open-local-api/). Hilfe bei Problemen (Fehlercodes, Gateway nicht gefunden): [Errors](https://developer.bosch-homecomfortgroup.com/developer/k40/open-local-api/errors/)
 
 ## Installation
 

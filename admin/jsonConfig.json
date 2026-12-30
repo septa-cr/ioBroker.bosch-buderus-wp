@@ -172,7 +172,7 @@
                 "_tokenHelpLink": {
                     "type": "staticLink",
                     "label": "Manufacturer's guide: create an API token",
-                    "href": "https://github.com/bosch-home-comfort/api-docs/blob/main/docs/k-40-rf.md",
+                    "href": "https://developer.bosch-homecomfortgroup.com/developer/k40/open-local-api/",
                     "target": "_blank",
                     "button": true,
                     "variant": "outlined",
