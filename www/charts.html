@@ -1442,8 +1442,18 @@
 					var main = document.querySelector('main');
 					var used = main.offsetHeight - chartsEl.offsetHeight + 16;
 					var avail = window.innerHeight - used - (rows - 1) * 12;
-					var chrome = cards[0].el.offsetHeight - cards[0].plot.offsetHeight;
-					plotHeight = Math.floor(avail / rows - chrome);
+					// Title, legend and buttons of each row: the tallest card decides (a card with a
+					// two-line legend is taller than the others, so the first card alone is not enough)
+					var perRow = two ? 2 : 1;
+					var chrome = 0;
+					for (var r = 0; r < rows; r++) {
+						var rowChrome = 0;
+						for (var k = r * perRow; k < Math.min(cards.length, (r + 1) * perRow); k++) {
+							rowChrome = Math.max(rowChrome, cards[k].el.offsetHeight - cards[k].plot.offsetHeight);
+						}
+						chrome += rowChrome;
+					}
+					plotHeight = Math.floor((avail - chrome) / rows);
 					// Single chart: two thirds of the free window height
 					plotHeight = Math.max(
 						150,
