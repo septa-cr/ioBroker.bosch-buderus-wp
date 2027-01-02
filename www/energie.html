@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1"
+		/>
+		<title>Energy</title>
+		<style>
+			:root {
+				--bg: #faf9f5;
+				--card: #fff;
+				--ink: #141413;
+				--muted: #5e5d59;
+				--line: #d6d2c4;
+				--grid: #e6e2d6;
+				--neutral: #ebe8dd;
+				--accent: #a8412a;
+				--s1: #c1502e;
+				--s2: #3b6fa3;
+				--s3: #b8860b;
+				--s4: #3f8a5a;
+				--s5: #7a5aa6;
+			}
+			@media (prefers-color-scheme: dark) {
+				:root:not([data-theme]) {
+					--bg: #1c1b19;
+					--card: #262522;
+					--ink: #f0eee6;
+					--muted: #a9a79f;
+					--line: #3a3935;
+					--grid: #32312d;
+					--neutral: #34332f;
+					--accent: #d9775a;
+					--s1: #e0795a;
+					--s2: #6aa0d6;
+					--s3: #d9b24a;
+					--s4: #7bb88a;
+					--s5: #b497dc;
+				}
+			}
+			:root[data-theme='dark'] {
+				--bg: #1c1b19;
+				--card: #262522;
+				--ink: #f0eee6;
+				--muted: #a9a79f;
+				--line: #3a3935;
+				--grid: #32312d;
+				--neutral: #34332f;
+				--accent: #d9775a;
+				--s1: #e0795a;
+				--s2: #6aa0d6;
+				--s3: #d9b24a;
+				--s4: #7bb88a;
+				--s5: #b497dc;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--ink);
+				font:
+					14px/1.4 system-ui,
+					-apple-system,
+					'Segoe UI',
+					sans-serif;
+			}
+			main {
+				max-width: 1400px;
+				margin: 0 auto;
+				padding: 10px 16px 8px;
+			}
+			header {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 8px 12px;
+				margin-bottom: 10px;
+			}
+			h1 {
+				font-size: 22px;
+				margin: 0;
+				font-weight: 700;
+			}
+			.sub {
+				color: var(--muted);
+				font-size: 13px;
+				margin-right: auto;
+			}
+			a.chip {
+				text-decoration: none;
+			}
+			.chip {
+				border: 1px solid var(--line);
+				background: var(--card);
+				color: var(--ink);
+				border-radius: 999px;
+				padding: 4px 12px;
+				font: inherit;
+				font-size: 13px;
+				cursor: pointer;
+			}
+			.chip[aria-pressed='true'] {
+				background: var(--accent);
+				border-color: var(--accent);
+				color: #fff;
+			}
+			.chip:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
+			}
+			.periods {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+				margin-bottom: 10px;
+			}
+			.msg {
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				padding: 14px 16px;
+				margin-bottom: 12px;
+			}
+			.msg[hidden] {
+				display: none;
+			}
+			.row {
+				display: grid;
+				grid-template-columns: 1fr;
+				gap: 10px;
+				margin-bottom: 10px;
+			}
+			@media (min-width: 620px) {
+				.r1 {
+					grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+				}
+			}
+			@media (min-width: 900px) {
+				.r2,
+				.r3 {
+					grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+				}
+			}
+			.row[hidden],
+			.card[hidden],
+			.periods[hidden] {
+				display: none;
+			}
+			.card {
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				padding: 10px 14px 10px;
+				min-width: 0;
+				box-shadow:
+					0 1px 2px rgba(0, 0, 0, 0.12),
+					0 6px 18px -10px rgba(0, 0, 0, 0.35);
+			}
+			.card h2 {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				font-size: 15px;
+				margin: 0 0 6px;
+				font-weight: 650;
+			}
+			.card h2::before {
+				content: '';
+				width: 4px;
+				height: 15px;
+				border-radius: 2px;
+				background: var(--accent);
+			}
+			svg {
+				display: block;
+				max-width: 100%;
+				height: auto;
+			}
+			.ringbox {
+				display: flex;
+				align-items: center;
+				gap: 14px;
+			}
+			.ringbox svg {
+				flex: none;
+				width: 100px;
+			}
+			.legend div {
+				font-size: 13px;
+				color: var(--muted);
+				line-height: 1.8;
+			}
+			.legend b {
+				color: var(--ink);
+				font-weight: 600;
+			}
+			.dot {
+				display: inline-block;
+				width: 10px;
+				height: 10px;
+				border-radius: 3px;
+				margin-right: 6px;
+				vertical-align: -1px;
+			}
+			.gauge {
+				text-align: center;
+			}
+			.gauge svg {
+				width: 100%;
+				max-width: 150px;
+				margin: 0 auto;
+			}
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				font-size: 13px;
+			}
+			th,
+			td {
+				padding: 3px 0 3px 8px;
+				text-align: right;
+				font-weight: 400;
+				font-variant-numeric: tabular-nums;
+			}
+			th:first-child,
+			td:first-child {
+				text-align: left;
+				padding-left: 0;
+				color: var(--muted);
+			}
+			th {
+				color: var(--muted);
+				font-size: 12px;
+				border-bottom: 1px solid var(--grid);
+			}
+			tr.sec td {
+				padding-top: 8px;
+				font-size: 12px;
+				border-bottom: 1px solid var(--grid);
+			}
+			td.span {
+				text-align: right;
+				color: var(--ink);
+			}
+			.foot,
+			.note {
+				color: var(--muted);
+				font-size: 12px;
+				margin: 6px 0 0;
+			}
+			.bars {
+				max-height: 190px;
+			}
+			.bars text {
+				font-size: 11px;
+				fill: var(--muted);
+			}
+			.bars text.v {
+				fill: var(--ink);
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<header>
+				<h1 id="title"></h1>
+				<span
+					class="sub"
+					id="upd"
+				></span>
+				<a
+					class="chip"
+					id="navSchema"
+					href="index.html"
+				></a>
+				<a
+					class="chip"
+					id="navCharts"
+					href="charts.html"
+				></a>
+			</header>
+			<div
+				class="periods"
+				id="periods"
+				role="group"
+			></div>
+			<div
+				class="msg"
+				id="msg"
+				hidden
+			></div>
+			<div id="page">
+				<section class="row r1">
+					<div
+						class="card"
+						id="cRing"
+					>
+						<h2 id="hRing"></h2>
+						<div
+							class="ringbox"
+							id="ring"
+						></div>
+					</div>
+					<div
+						class="card gauge"
+						id="cGaugeCh"
+					>
+						<h2 id="hGaugeCh"></h2>
+						<div id="gaugeCh"></div>
+					</div>
+					<div
+						class="card gauge"
+						id="cGaugeDhw"
+					>
+						<h2 id="hGaugeDhw"></h2>
+						<div id="gaugeDhw"></div>
+					</div>
+				</section>
+				<section class="row r2">
+					<div
+						class="card"
+						id="cStarts"
+					>
+						<h2 id="hStarts"></h2>
+						<div id="starts"></div>
+					</div>
+					<div
+						class="card"
+						id="cEnergy"
+					>
+						<h2 id="hEnergy"></h2>
+						<div id="energy"></div>
+					</div>
+				</section>
+				<section class="row r3">
+					<div
+						class="card"
+						id="cMonthly"
+					>
+						<h2 id="hMonthly"></h2>
+						<div id="monthly"></div>
+						<p
+							class="note"
+							id="nMonthly"
+						></p>
+					</div>
+					<div
+						class="card"
+						id="cDaily"
+					>
+						<h2 id="hDaily"></h2>
+						<div id="daily"></div>
+						<p
+							class="note"
+							id="nDaily"
+						></p>
+					</div>
+				</section>
+				<p
+					class="foot"
+					id="foot"
+				></p>
+			</div>
+		</main>
+		<script>
+			(function () {
+				'use strict';
+
+				var REFRESH_MS = 30000;
+				var NS = 'http://www.w3.org/2000/svg';
+				var german = (navigator.language || '').toLowerCase().indexOf('de') === 0;
+				var locale = german ? 'de-DE' : 'en-US';
+
+				var instance = new URLSearchParams(location.search).get('instance');
+				if (!/^\d+$/.test(instance || '')) {
+					instance = '0';
+				}
+				var prefix = 'bosch-buderus-wp.' + instance + '.';
+
+				function t(entry) {
+					return entry[german ? 1 : 0];
+				}
+
+				var TEXT = {
+					title: ['Energy', 'Energie'],
+					navSchema: ['Plant diagram', 'Anlagenschema'],
+					navCharts: ['History charts', 'Verlaufsdiagramme'],
+					updated: ['Updated', 'Aktualisiert'],
+					offline: ['No connection to the device', 'Keine Verbindung zum Gerät'],
+					noData: [
+						'No data. Switch on the energy page in the adapter settings and wait for the next update.',
+						'Keine Daten. Schalte die Energie-Seite in den Einstellungen des Adapters ein und warte auf die nächste Aktualisierung.',
+					],
+					hRing: ['Where the heat comes from', 'Woher die Wärme kommt'],
+					environment: ['Environment', 'Umwelt'],
+					compressor: ['Compressor', 'Verdichter'],
+					heater: ['Electric heater', 'Heizstab'],
+					hGaugeCh: ['COP heating', 'COP Heizen'],
+					hGaugeDhw: ['COP hot water', 'COP Warmwasser'],
+					hStarts: ['Starts and running time', 'Starts und Laufzeit'],
+					hEnergy: ['Energy in kWh', 'Energie in kWh'],
+					hMonthly: ['COP per month', 'COP pro Monat'],
+					hDaily: ['Starts per day, last 31 days', 'Starts pro Tag, letzte 31 Tage'],
+					heating: ['Heating', 'Heizen'],
+					dhw: ['Hot water', 'Warmwasser'],
+					total: ['Total', 'Gesamt'],
+					starts: ['Starts', 'Starts'],
+					startsLow: ['starts', 'Starts'],
+					runtime: ['Running time', 'Laufzeit'],
+					avgRun: ['Avg. run per start', 'Ø Laufzeit pro Start'],
+					cycle: ['Cycling of the system', 'Takt der Anlage'],
+					yesterday: ['Yesterday', 'Gestern'],
+					today: ['Today', 'Heute'],
+					sinceInstall: ['Since installation', 'Seit Installation'],
+					heat: ['Heat', 'Wärme'],
+					periods: ['Periods', 'Zeiträume'],
+					thisMonth: ['This month', 'Dieser Monat'],
+					lastMonth: ['Last month', 'Vormonat'],
+					sinceStart: ['Since start', 'Seit Beginn'],
+					partial: [
+						'The lighter bar is not complete yet. COP = heat / compressor and heater.',
+						'Die hellere Säule ist noch nicht vollständig. COP = Wärme / Verdichter und Heizstab.',
+					],
+					partialDays: [
+						'The lighter bar is today and not complete yet.',
+						'Die hellere Säule ist heute und noch nicht vollständig.',
+					],
+					avg: ['avg', 'Ø'],
+					perDay: ['per day', 'pro Tag'],
+					everyA: ['every', 'alle'],
+					foot: [
+						'Environmental energy is calculated: heat produced minus electricity used. COP = heat produced / electricity used (compressor and heater). The pumps and the fan are not included.',
+						'Die Umweltenergie ist berechnet: erzeugte Wärme minus eingesetzter Strom. COP = erzeugte Wärme / eingesetzter Strom (Verdichter und Heizstab). Pumpen und Lüfter sind nicht enthalten.',
+					],
+				};
+				var UNIT = german ? { d: 'T', h: 'Std.', m: 'Min.' } : { d: 'd', h: 'h', m: 'min' };
+
+				var data = null;
+				var period = 'all';
+				var connected = true;
+
+				var PERIODS = [
+					['all', TEXT.sinceStart],
+					['today', TEXT.today],
+					['month', TEXT.thisMonth],
+					['lastMonth', TEXT.lastMonth],
+				];
+
+				function readState(id) {
+					return fetch('../state/' + prefix + id, { cache: 'no-store' }).then(function (response) {
+						if (!response.ok) {
+							throw new Error('HTTP ' + response.status);
+						}
+						return response.text();
+					});
+				}
+
+				function num(value, digits) {
+					if (typeof value !== 'number' || !isFinite(value)) {
+						return '\u2013';
+					}
+					return value.toLocaleString(locale, {
+						minimumFractionDigits: digits,
+						maximumFractionDigits: digits,
+					});
+				}
+
+				function kwh(value) {
+					if (typeof value !== 'number' || !isFinite(value)) {
+						return '\u2013';
+					}
+					return num(value, Math.abs(value) < 10 ? 1 : 0);
+				}
+
+				function duration(seconds) {
+					if (typeof seconds !== 'number' || !isFinite(seconds)) {
+						return '\u2013';
+					}
+					var d = Math.floor(seconds / 86400);
+					var h = Math.floor((seconds % 86400) / 3600);
+					var m = Math.floor((seconds % 3600) / 60);
+					if (d > 0) {
+						return d + ' ' + UNIT.d + ' ' + h + ' ' + UNIT.h;
+					}
+					if (h > 0) {
+						return h + ' ' + UNIT.h + ' ' + m + ' ' + UNIT.m;
+					}
+					return m + ' ' + UNIT.m;
+				}
+
+				function startsText(count) {
+					if (german) {
+						return count + (count === 1 ? ' Start' : ' Starts');
+					}
+					return count + (count === 1 ? ' start' : ' starts');
+				}
+
+				function val(x) {
+					return typeof x === 'number' && isFinite(x) ? x : null;
+				}
+
+				function add(a, b) {
+					if (a === null && b === null) {
+						return null;
+					}
+					return (a || 0) + (b || 0);
+				}
+
+				/**
+				 * Reads the values of one side (heating or hot water) of a period.
+				 * c = compressor, e = electric heater, o = heat produced (all kWh), s = starts, w = working time (s)
+				 *
+				 * @param {string} name - Period (all, today, yesterday, month, lastMonth)
+				 * @param {string} key - ch or dhw
+				 * @returns {{c: number|null, e: number|null, o: number|null, s: number|null, w: number|null}} Values
+				 */
+				function side(name, key) {
+					var all = (data && data.periods && data.periods[name]) || {};
+					var x = all[key] || {};
+					return { c: val(x.c), e: val(x.e), o: val(x.o), s: val(x.s), w: val(x.w) };
+				}
+
+				function sum(a, b) {
+					return {
+						c: add(a.c, b.c),
+						e: add(a.e, b.e),
+						o: add(a.o, b.o),
+						s: add(a.s, b.s),
+						w: add(a.w, b.w),
+					};
+				}
+
+				function cop(x) {
+					var input = add(x.c, x.e);
+					return x.o !== null && input !== null && input > 0 ? x.o / input : null;
+				}
+
+				function svgEl(parent, name, attrs, text) {
+					var e = document.createElementNS(NS, name);
+					Object.keys(attrs || {}).forEach(function (k) {
+						e.setAttribute(k, attrs[k]);
+					});
+					if (text !== undefined) {
+						e.textContent = text;
+					}
+					parent.appendChild(e);
+					return e;
+				}
+
+				function clear(node) {
+					while (node.firstChild) {
+						node.removeChild(node.firstChild);
+					}
+				}
+
+				function cell(row, text, tag) {
+					var c = document.createElement(tag || 'td');
+					c.textContent = text;
+					row.appendChild(c);
+					return c;
+				}
+
+				/**
+				 * Builds a table.
+				 *
+				 * @param {HTMLElement} target - Element that receives the table
+				 * @param {string[]} heads - Column headings (the first is empty)
+				 * @param {Array<{section?: string, cells?: string[], span?: string}>} rows - Rows
+				 */
+				function table(target, heads, rows) {
+					clear(target);
+					var tb = document.createElement('table');
+					var head = document.createElement('tr');
+					heads.forEach(function (h) {
+						cell(head, h, 'th');
+					});
+					tb.appendChild(head);
+					rows.forEach(function (r) {
+						var tr = document.createElement('tr');
+						if (r.section) {
+							tr.className = 'sec';
+							var c = cell(tr, r.section);
+							c.colSpan = heads.length;
+						} else if (r.span !== undefined) {
+							cell(tr, r.cells[0]);
+							var s = cell(tr, r.span);
+							s.colSpan = heads.length - 1;
+							s.className = 'span';
+						} else {
+							r.cells.forEach(function (text) {
+								cell(tr, text);
+							});
+						}
+						tb.appendChild(tr);
+					});
+					target.appendChild(tb);
+				}
+
+				function drawRing(total) {
+					var box = document.getElementById('ring');
+					clear(box);
+					var heat = total.o;
+					var hasData = heat !== null && heat > 0;
+					var compressor = hasData ? Math.min(1, (total.c || 0) / heat) : 0;
+					var heater = hasData ? Math.min(1 - compressor, (total.e || 0) / heat) : 0;
+					var environment = hasData ? Math.max(0, 1 - compressor - heater) : 0;
+					var c = cop(total);
+					var svg = svgEl(box, 'svg', {
+						viewBox: '0 0 120 120',
+						role: 'img',
+						'aria-label': t(TEXT.hRing) + ': COP ' + num(c, 2),
+					});
+					var g = svgEl(svg, 'g', { fill: 'none', 'stroke-width': 16, transform: 'rotate(-90 60 60)' });
+					svgEl(g, 'circle', { cx: 60, cy: 60, r: 44, stroke: 'var(--neutral)' });
+					var offset = 0;
+					[
+						[environment, 'var(--s4)'],
+						[compressor, 'var(--s1)'],
+						[heater, 'var(--s3)'],
+					].forEach(function (part) {
+						if (part[0] > 0) {
+							svgEl(g, 'circle', {
+								cx: 60,
+								cy: 60,
+								r: 44,
+								stroke: part[1],
+								pathLength: 100,
+								'stroke-dasharray': Math.max(part[0] * 100, 0.4) + ' 100',
+								'stroke-dashoffset': -offset * 100,
+							});
+						}
+						offset += part[0];
+					});
+					svgEl(
+						svg,
+						'text',
+						{
+							x: 60,
+							y: 62,
+							'text-anchor': 'middle',
+							'font-size': 24,
+							'font-weight': 700,
+							fill: 'var(--ink)',
+						},
+						num(c, 2),
+					);
+					svgEl(
+						svg,
+						'text',
+						{ x: 60, y: 79, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)' },
+						'COP',
+					);
+					var legend = document.createElement('div');
+					legend.className = 'legend';
+					[
+						[TEXT.environment, environment, 'var(--s4)'],
+						[TEXT.compressor, compressor, 'var(--s1)'],
+						[TEXT.heater, heater, 'var(--s3)'],
+					].forEach(function (item) {
+						var line = document.createElement('div');
+						var dot = document.createElement('span');
+						dot.className = 'dot';
+						dot.style.background = item[2];
+						line.appendChild(dot);
+						line.appendChild(document.createTextNode(t(item[0]) + ' '));
+						var b = document.createElement('b');
+						b.textContent = hasData ? num(item[1] * 100, 1) + ' %' : '\u2013';
+						line.appendChild(b);
+						legend.appendChild(line);
+					});
+					box.appendChild(legend);
+				}
+
+				function drawGauge(id, value, color) {
+					var box = document.getElementById(id);
+					clear(box);
+					var svg = svgEl(box, 'svg', {
+						viewBox: '0 0 120 82',
+						role: 'img',
+						'aria-label': 'COP ' + num(value, 2),
+					});
+					var arc = 'M10 64 A50 50 0 0 1 110 64';
+					svgEl(svg, 'path', {
+						d: arc,
+						fill: 'none',
+						stroke: 'var(--neutral)',
+						'stroke-width': 12,
+						'stroke-linecap': 'round',
+					});
+					if (value !== null) {
+						svgEl(svg, 'path', {
+							d: arc,
+							fill: 'none',
+							stroke: color,
+							'stroke-width': 12,
+							'stroke-linecap': 'round',
+							pathLength: 100,
+							'stroke-dasharray': Math.max(0.5, Math.min(100, (value / 6) * 100)) + ' 100',
+						});
+					}
+					svgEl(
+						svg,
+						'text',
+						{
+							x: 60,
+							y: 58,
+							'text-anchor': 'middle',
+							'font-size': 24,
+							'font-weight': 700,
+							fill: 'var(--ink)',
+						},
+						num(value, 2),
+					);
+					svgEl(svg, 'text', { x: 6, y: 80, 'font-size': 10, fill: 'var(--muted)' }, '0');
+					svgEl(
+						svg,
+						'text',
+						{ x: 114, y: 80, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--muted)' },
+						'6',
+					);
+				}
+
+				function pad(n) {
+					return (n < 10 ? '0' : '') + n;
+				}
+
+				function localDay(date) {
+					return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+				}
+
+				function cycleText(count, hours) {
+					var text = startsText(count);
+					if (count > 0 && hours > 0) {
+						text += ' \u00b7 ' + t(TEXT.everyA) + ' ' + num(hours / count, 1) + ' ' + UNIT.h;
+					}
+					return text;
+				}
+
+				function drawTables(ch, dhw, total) {
+					var now = new Date();
+					var yesterday = sum(side('yesterday', 'ch'), side('yesterday', 'dhw'));
+					var today = sum(side('today', 'ch'), side('today', 'dhw'));
+					var all = sum(side('all', 'ch'), side('all', 'dhw'));
+					var cycle = [{ section: t(TEXT.cycle) }];
+					var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+					cycle.push({
+						cells: [t(TEXT.yesterday)],
+						span: yesterday.s === null ? '\u2013' : cycleText(yesterday.s, 24),
+					});
+					cycle.push({
+						cells: [t(TEXT.today)],
+						span: today.s === null ? '\u2013' : cycleText(today.s, (now - midnight) / 3600000),
+					});
+					var install = data.install ? new Date(data.install + 'T00:00:00') : null;
+					var text = '\u2013';
+					if (install && !isNaN(install) && all.s !== null && now > install) {
+						var days = Math.max(1, (now - install) / 86400000);
+						var perDay = all.s / days;
+						text =
+							num(perDay, 1) +
+							' ' +
+							t(TEXT.startsLow) +
+							' ' +
+							t(TEXT.perDay) +
+							(perDay > 0 ? ' \u00b7 ' + t(TEXT.everyA) + ' ' + num(24 / perDay, 1) + ' ' + UNIT.h : '');
+					}
+					cycle.push({ cells: [t(TEXT.sinceInstall)], span: text });
+
+					function avgRun(x) {
+						return x.w !== null && x.s ? duration(x.w / x.s) : '\u2013';
+					}
+					table(
+						document.getElementById('starts'),
+						['', t(TEXT.heating), t(TEXT.dhw), t(TEXT.total)],
+						[
+							{
+								cells: [t(TEXT.starts), x(ch.s, 0), x(dhw.s, 0), x(total.s, 0)],
+							},
+							{
+								cells: [t(TEXT.runtime), duration(ch.w), duration(dhw.w), duration(total.w)],
+							},
+							{
+								cells: [t(TEXT.avgRun), avgRun(ch), avgRun(dhw), avgRun(total)],
+							},
+						].concat(cycle),
+					);
+					function x(v, digits) {
+						return v === null ? '\u2013' : num(v, digits);
+					}
+
+					function energyRow(label, e) {
+						return {
+							cells: [label, kwh(e.c), kwh(e.e), kwh(e.o), num(cop(e), 2)],
+						};
+					}
+					var monthTotal = sum(side('month', 'ch'), side('month', 'dhw'));
+					table(
+						document.getElementById('energy'),
+						['', t(TEXT.compressor), t(TEXT.heater), t(TEXT.heat), 'COP'],
+						[
+							energyRow(t(TEXT.heating), ch),
+							energyRow(t(TEXT.dhw), dhw),
+							energyRow(t(TEXT.total), total),
+							{ section: t(TEXT.periods) },
+							energyRow(t(TEXT.today), today),
+							energyRow(t(TEXT.thisMonth), monthTotal),
+						],
+					);
+				}
+
+				function monthName(key) {
+					var parts = String(key).split('-');
+					var date = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+					return date.toLocaleDateString(locale, { month: 'short' }).replace('.', '');
+				}
+
+				function drawMonthly() {
+					var box = document.getElementById('monthly');
+					clear(box);
+					var list = (Array.isArray(data.monthly) ? data.monthly : []).slice(-12);
+					var items = [];
+					list.forEach(function (m) {
+						var point = { c: val(m.c), e: val(m.e), o: val(m.o) };
+						var value = cop(point);
+						if (value !== null) {
+							items.push({ key: m.m, value: value });
+						}
+					});
+					var W = 640;
+					var H = 140;
+					var base = 114;
+					var svg = svgEl(box, 'svg', {
+						class: 'bars',
+						viewBox: '0 0 ' + W + ' ' + H,
+						role: 'img',
+						'aria-label':
+							t(TEXT.hMonthly) +
+							': ' +
+							items
+								.map(function (i) {
+									return monthName(i.key) + ' ' + num(i.value, 1);
+								})
+								.join(', '),
+					});
+					svgEl(svg, 'line', { x1: 6, x2: W - 6, y1: base, y2: base, stroke: 'var(--line)' });
+					if (!items.length) {
+						return;
+					}
+					var top = Math.max(
+						5,
+						Math.ceil(
+							Math.max.apply(
+								null,
+								items.map(function (i) {
+									return i.value;
+								}),
+							),
+						),
+					);
+					var step = (W - 12) / items.length;
+					var bw = Math.min(36, step * 0.62);
+					var current = localDay(new Date()).slice(0, 7);
+					items.forEach(function (item, i) {
+						var h = (item.value / top) * 84;
+						var x = 6 + i * step + (step - bw) / 2;
+						var bar = svgEl(svg, 'rect', {
+							x: x,
+							y: base - h,
+							width: bw,
+							height: h,
+							rx: 4,
+							fill: 'var(--s2)',
+							'fill-opacity': item.key === current ? 0.4 : 1,
+						});
+						svgEl(bar, 'title', {}, monthName(item.key) + ': COP ' + num(item.value, 2));
+						svgEl(
+							svg,
+							'text',
+							{ x: x + bw / 2, y: base - h - 5, 'text-anchor': 'middle', class: 'v' },
+							num(item.value, 1),
+						);
+						svgEl(
+							svg,
+							'text',
+							{ x: x + bw / 2, y: base + 15, 'text-anchor': 'middle' },
+							monthName(item.key),
+						);
+					});
+					document.getElementById('nMonthly').textContent = t(TEXT.partial);
+				}
+
+				function drawDaily() {
+					var box = document.getElementById('daily');
+					clear(box);
+					var list = (Array.isArray(data.daily) ? data.daily : []).slice(-31);
+					var items = list.filter(function (d) {
+						return val(d.s) !== null;
+					});
+					var W = 640;
+					var H = 140;
+					var base = 114;
+					var svg = svgEl(box, 'svg', {
+						class: 'bars',
+						viewBox: '0 0 ' + W + ' ' + H,
+						role: 'img',
+						'aria-label': t(TEXT.hDaily),
+					});
+					svgEl(svg, 'line', { x1: 6, x2: W - 6, y1: base, y2: base, stroke: 'var(--line)' });
+					if (!items.length) {
+						return;
+					}
+					var today = localDay(new Date());
+					var top = Math.max(
+						6,
+						Math.max.apply(
+							null,
+							items.map(function (i) {
+								return i.s;
+							}),
+						),
+					);
+					var step = (W - 12) / items.length;
+					var bw = Math.min(20, step * 0.72);
+					var done = items.filter(function (i) {
+						return i.d < today;
+					});
+					var average = done.length
+						? done.reduce(function (a, i) {
+								return a + i.s;
+							}, 0) / done.length
+						: null;
+					items.forEach(function (item, i) {
+						var h = (item.s / top) * 84;
+						var x = 6 + i * step + (step - bw) / 2;
+						var bar = svgEl(svg, 'rect', {
+							x: x,
+							y: base - h,
+							width: bw,
+							height: h,
+							rx: 3,
+							fill: 'var(--s5)',
+							'fill-opacity': item.d === today ? 0.4 : 1,
+						});
+						var label = new Date(item.d + 'T00:00:00').toLocaleDateString(locale, {
+							day: 'numeric',
+							month: 'short',
+						});
+						svgEl(bar, 'title', {}, label + ': ' + startsText(item.s));
+					});
+					if (average !== null) {
+						var y = base - (average / top) * 84;
+						svgEl(svg, 'line', {
+							x1: 6,
+							x2: W - 6,
+							y1: y,
+							y2: y,
+							stroke: 'var(--muted)',
+							'stroke-width': 1.5,
+							'stroke-dasharray': '6 4',
+						});
+						svgEl(
+							svg,
+							'text',
+							{ x: W - 6, y: y - 5, 'text-anchor': 'end', class: 'v' },
+							t(TEXT.avg) + ' ' + num(average, 1) + ' ' + t(TEXT.perDay),
+						);
+					}
+					var first = new Date(items[0].d + 'T00:00:00').toLocaleDateString(locale, {
+						day: 'numeric',
+						month: 'short',
+					});
+					svgEl(svg, 'text', { x: 6, y: base + 15 }, first);
+					svgEl(
+						svg,
+						'text',
+						{ x: W - 6, y: base + 15, 'text-anchor': 'end' },
+						items[items.length - 1].d === today ? t(TEXT.today) : '',
+					);
+					document.getElementById('nDaily').textContent = t(TEXT.partialDays);
+				}
+
+				function buildPeriods() {
+					var box = document.getElementById('periods');
+					clear(box);
+					PERIODS.forEach(function (p) {
+						var b = document.createElement('button');
+						b.type = 'button';
+						b.className = 'chip';
+						b.textContent = t(p[1]);
+						b.setAttribute('aria-pressed', p[0] === period ? 'true' : 'false');
+						b.addEventListener('click', function () {
+							period = p[0];
+							buildPeriods();
+							if (data) {
+								render();
+							}
+						});
+						box.appendChild(b);
+					});
+				}
+
+				/**
+				 * Shows or hides the parts of the page as chosen in the adapter settings (all are shown without a choice).
+				 */
+				function applyShow() {
+					var show = data.show || {};
+					var parts = {
+						cRing: 'ring',
+						cGaugeCh: 'gauges',
+						cGaugeDhw: 'gauges',
+						cStarts: 'starts',
+						cEnergy: 'energy',
+						cMonthly: 'monthly',
+						cDaily: 'daily',
+					};
+					Object.keys(parts).forEach(function (id) {
+						document.getElementById(id).hidden = show[parts[id]] === false;
+					});
+					Array.prototype.forEach.call(document.querySelectorAll('.row'), function (row) {
+						var visible = row.querySelectorAll('.card:not([hidden])').length;
+						row.hidden = visible === 0;
+						row.style.setProperty('--cols', String(Math.max(visible, 1)));
+					});
+					// The period buttons only matter for the parts that depend on the period
+					document.getElementById('periods').hidden = ['ring', 'gauges', 'starts', 'energy'].every(
+						function (key) {
+							return show[key] === false;
+						},
+					);
+				}
+
+				function render() {
+					if (data.theme === 'light' || data.theme === 'dark') {
+						document.documentElement.setAttribute('data-theme', data.theme);
+					} else {
+						document.documentElement.removeAttribute('data-theme');
+					}
+					document.getElementById('msg').hidden = true;
+					document.getElementById('page').hidden = false;
+					applyShow();
+					document.getElementById('upd').textContent = connected
+						? t(TEXT.updated) + ': ' + new Date().toLocaleTimeString(locale)
+						: t(TEXT.offline);
+					var ch = side(period, 'ch');
+					var dhw = side(period, 'dhw');
+					var total = sum(ch, dhw);
+					drawRing(total);
+					drawGauge('gaugeCh', cop(ch), 'var(--s1)');
+					drawGauge('gaugeDhw', cop(dhw), 'var(--s2)');
+					drawTables(ch, dhw, total);
+					drawMonthly();
+					drawDaily();
+				}
+
+				function showError() {
+					data = null;
+					document.getElementById('page').hidden = true;
+					var msg = document.getElementById('msg');
+					msg.textContent = t(TEXT.noData);
+					msg.hidden = false;
+					document.getElementById('upd').textContent = '';
+				}
+
+				function refresh() {
+					if (document.hidden) {
+						return;
+					}
+					Promise.all([
+						readState('calculated.energy'),
+						readState('info.connection').catch(function () {
+							return 'true';
+						}),
+					])
+						.then(function (results) {
+							var parsed = JSON.parse(results[0]);
+							if (typeof parsed === 'string') {
+								// Some versions of the web adapter return the text of a data point in quotation marks
+								parsed = JSON.parse(parsed);
+							}
+							data = parsed;
+							connected = results[1].replace(/"/g, '') !== 'false';
+							render();
+						})
+						.catch(showError);
+				}
+
+				document.documentElement.lang = german ? 'de' : 'en';
+				document.title = t(TEXT.title);
+				document.getElementById('title').textContent = t(TEXT.title);
+				var navSchema = document.getElementById('navSchema');
+				navSchema.textContent = '\u2190 ' + t(TEXT.navSchema);
+				navSchema.href = 'index.html?instance=' + instance;
+				var navCharts = document.getElementById('navCharts');
+				navCharts.textContent = t(TEXT.navCharts) + ' \u2192';
+				navCharts.href = 'charts.html?instance=' + instance;
+				document.getElementById('hRing').textContent = t(TEXT.hRing);
+				document.getElementById('hGaugeCh').textContent = t(TEXT.hGaugeCh);
+				document.getElementById('hGaugeDhw').textContent = t(TEXT.hGaugeDhw);
+				document.getElementById('hStarts').textContent = t(TEXT.hStarts);
+				document.getElementById('hEnergy').textContent = t(TEXT.hEnergy);
+				document.getElementById('hMonthly').textContent = t(TEXT.hMonthly);
+				document.getElementById('hDaily').textContent = t(TEXT.hDaily);
+				document.getElementById('foot').textContent = t(TEXT.foot);
+				buildPeriods();
+				refresh();
+				setInterval(refresh, REFRESH_MS);
+				document.addEventListener('visibilitychange', refresh);
+			})();
+		</script>
+	</body>
+</html>

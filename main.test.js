@@ -682,6 +682,9 @@ describe('Anlagenschema', () => {
 			expect(h.buildDiagramUrl(web, ifaces, 0, 'charts.html')).to.equal(
 				'http://192.168.1.10:8082/bosch-buderus-wp/charts.html?instance=0',
 			);
+			expect(h.buildDiagramUrl(web, ifaces, 0, 'energie.html')).to.equal(
+				'http://192.168.1.10:8082/bosch-buderus-wp/energie.html?instance=0',
+			);
 			expect(h.buildDiagramUrl(web, ifaces, 0, 'index.html')).to.equal(
 				'http://192.168.1.10:8082/bosch-buderus-wp/index.html?instance=0',
 			);
@@ -1020,7 +1023,7 @@ describe('Dateien des Adapters', () => {
 	it('das Anlagenschema ist standardmäßig ausgeschaltet und hat einen Schalter im dritten Reiter', () => {
 		expect(ioPackage.native.schemaEnabled).to.equal(false);
 		const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'admin', 'jsonConfig.json'), 'utf8'));
-		expect(Object.keys(config.items).length).to.equal(4);
+		expect(Object.keys(config.items).length).to.equal(5);
 		expect(config.items._schemaTab.items.schemaEnabled.type).to.equal('checkbox');
 		expect(ioPackage.native.schemaTheme).to.equal('auto');
 		const open = config.items._schemaTab.items._openDiagram;
@@ -1088,6 +1091,38 @@ describe('Dateien des Adapters', () => {
 			const words = JSON.parse(fs.readFileSync(path.join(__dirname, 'admin', 'i18n', `${lang}.json`), 'utf8'));
 			for (const text of texts) {
 				expect(Object.prototype.hasOwnProperty.call(words, text), `${lang}: ${text}`).to.equal(true);
+			}
+		}
+	});
+
+	it('der Reiter für die Energie-Seite hat einen Schalter und einen Knopf, und alle Texte sind in allen Sprachen übersetzt', () => {
+		const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'admin', 'jsonConfig.json'), 'utf8'));
+		const tab = config.items._energyTab;
+		expect(tab.items.energyEnabled.type).to.equal('checkbox');
+		expect(tab.items._openEnergy.type).to.equal('sendTo');
+		expect(tab.items._openEnergy.command).to.equal('openEnergy');
+		expect(tab.items._openEnergy.openUrl).to.equal(true);
+		expect(tab.items._openEnergy.disabled).to.equal('!data.energyEnabled');
+		const texts = new Set();
+		const collect = node => {
+			if (Array.isArray(node)) {
+				node.forEach(collect);
+			} else if (node && typeof node === 'object') {
+				for (const [key, value] of Object.entries(node)) {
+					if (['label', 'text', 'title'].includes(key) && typeof value === 'string') {
+						texts.add(value);
+					}
+					collect(value);
+				}
+			}
+		};
+		collect(config.items._energyTab);
+		expect(texts.size > 3).to.equal(true);
+		for (const lang of LANGUAGES) {
+			const words = JSON.parse(fs.readFileSync(path.join(__dirname, 'admin', 'i18n', `${lang}.json`), 'utf8'));
+			for (const text of texts) {
+				expect(Object.prototype.hasOwnProperty.call(words, text), `${lang}: ${text}`).to.equal(true);
+				expect(String(words[text]).trim().length > 0, `${lang}: ${text}`).to.equal(true);
 			}
 		}
 	});
@@ -1191,5 +1226,278 @@ describe('Diagrammseite im Adapter', () => {
 		await adapter.onMessage({ command: 'openDiagram', from: 'a', callback: 2 });
 		expect(pages.join(',')).to.equal('charts.html,');
 		expect(answers.length).to.equal(2);
+	});
+});
+
+describe('Energie-Seite', () => {
+	/**
+	 * History series in the form of extractSeries.
+	 *
+	 * @param {Record<string, number>} daily - Values per day (YYYY-MM-DD)
+	 * @param {Record<string, number>} monthly - Values per month (YYYY-MM)
+	 * @returns {{ daily: any[], monthly: any[] }} Series
+	 */
+	function makeSeries(daily, monthly) {
+		return {
+			daily: Object.entries(daily).map(([date, value]) => ({ date, value, samples: 1 })),
+			monthly: Object.entries(monthly).map(([date, value]) => ({ date, value, samples: 1 })),
+		};
+	}
+
+	const now = new Date(2027, 0, 2, 12, 0);
+
+	/**
+	 * Data of a small system: heating and hot water with history data and counters.
+	 *
+	 * @returns {{ series: Map<string, any>, counters: Map<string, number>, latest: Map<string, any> }} Input of buildEnergyData
+	 */
+	function sampleInput() {
+		const series = new Map();
+		const base = '/recordings/heatSources/emon';
+		series.set(
+			`${base}/ch/outputProduced`,
+			makeSeries({ '2027-01-01': 153.434, '2027-01-02': 114.05 }, { '2026-12': 4522, '2027-01': 267.48 }),
+		);
+		series.set(
+			`${base}/ch/compressor`,
+			makeSeries({ '2027-01-01': 48.61, '2027-01-02': 41.94 }, { '2026-12': 1472, '2027-01': 90.55 }),
+		);
+		series.set(
+			`${base}/ch/numberOfStarts`,
+			makeSeries({ '2027-01-01': 3, '2027-01-02': 2 }, { '2026-12': 129, '2027-01': 5 }),
+		);
+		series.set(`${base}/dhw/outputProduced`, makeSeries({ '2027-01-02': 12.7 }, { '2026-12': 410 }));
+		series.set(
+			`${base}/total/outputProduced`,
+			makeSeries({}, { '2026-11': 4796, '2026-12': 4932, '2027-01': 287.29 }),
+		);
+		series.set(`${base}/total/compressor`, makeSeries({}, { '2026-11': 1601, '2026-12': 1626, '2027-01': 97.6 }));
+		series.set(`${base}/total/eheater`, makeSeries({}, { '2026-12': 6 }));
+		series.set(`${base}/total/numberOfStarts`, makeSeries({ '2027-01-01': 3, '2027-01-02': 2 }, {}));
+		const counters = new Map([
+			['heatSources.emon.chConsumption.compressor', 6279.47],
+			['heatSources.emon.chConsumption.eheater', 16.85],
+			['heatSources.emon.chConsumption.outputProduced', 22449.1],
+			['heatSources.emon.dhwConsumption.compressor', 1169.2],
+		]);
+		const latest = new Map(
+			/** @type {[string, any][]} */ ([
+				['heatSources.hs1.numberOfStarts.ch', 947],
+				['heatSources.hs1.workingTime.ch', 15093072],
+				['heatSources.hs1.numberOfStarts.dhw', 338],
+				['signals.SC.InstallationDate.Year', 26],
+				['signals.SC.InstallationDate.Month', 2],
+				['signals.SC.InstallationDate.Day', 20],
+			]),
+		);
+		return { series, counters, latest };
+	}
+
+	describe('buildEnergyData', () => {
+		it('nimmt die Werte seit Beginn aus den Zählern und vom Gerät', () => {
+			const { series, counters, latest } = sampleInput();
+			const data = h.buildEnergyData(series, counters, latest, 'auto', now);
+			expect(data.periods.all.ch).to.deep.equal({ c: 6279.47, e: 16.85, o: 22449.1, s: 947, w: 15093072 });
+			expect(data.periods.all.dhw.c).to.equal(1169.2);
+			expect(data.periods.all.dhw.s).to.equal(338);
+			// not delivered by this system
+			expect(data.periods.all.dhw.w).to.equal(null);
+		});
+
+		it('nimmt heute und gestern aus den Tageswerten, diesen und den letzten Monat aus den Monatswerten', () => {
+			const { series, counters, latest } = sampleInput();
+			const data = h.buildEnergyData(series, counters, latest, 'auto', now);
+			expect(data.periods.today.ch.o).to.equal(114.05);
+			expect(data.periods.today.ch.s).to.equal(2);
+			// rounded to two decimals
+			expect(data.periods.yesterday.ch.o).to.equal(153.43);
+			expect(data.periods.yesterday.ch.s).to.equal(3);
+			expect(data.periods.month.ch.c).to.equal(90.55);
+			expect(data.periods.lastMonth.ch.o).to.equal(4522);
+			expect(data.periods.lastMonth.dhw.o).to.equal(410);
+			// history data that does not exist stays empty
+			expect(data.periods.today.dhw.s).to.equal(null);
+			expect(data.periods.month.dhw.o).to.equal(null);
+		});
+
+		it('liefert Monatswerte für den COP und die Starts der letzten Tage', () => {
+			const { series, counters, latest } = sampleInput();
+			const data = h.buildEnergyData(series, counters, latest, 'auto', now);
+			expect(data.monthly).to.deep.equal([
+				{ m: '2026-11', o: 4796, c: 1601, e: 0 },
+				{ m: '2026-12', o: 4932, c: 1626, e: 6 },
+				{ m: '2027-01', o: 287.29, c: 97.6, e: 0 },
+			]);
+			expect(data.daily).to.deep.equal([
+				{ d: '2027-01-01', s: 3 },
+				{ d: '2027-01-02', s: 2 },
+			]);
+		});
+
+		it('begrenzt die Listen auf 12 Monate und 31 Tage', () => {
+			const { series, counters, latest } = sampleInput();
+			/** @type {Record<string, number>} */
+			const months = {};
+			for (let i = 1; i <= 15; i++) {
+				months[`2026-${String(i).padStart(2, '0')}`] = i;
+			}
+			/** @type {Record<string, number>} */
+			const days = {};
+			for (let i = 1; i <= 40; i++) {
+				days[`2026-12-${String(i).padStart(2, '0')}`] = i;
+			}
+			series.set('/recordings/heatSources/emon/total/outputProduced', makeSeries({}, months));
+			series.set('/recordings/heatSources/emon/total/numberOfStarts', makeSeries(days, {}));
+			const data = h.buildEnergyData(series, counters, latest, 'auto', now);
+			expect(data.monthly.length).to.equal(12);
+			expect(data.monthly[11].m).to.equal('2026-15');
+			expect(data.daily.length).to.equal(31);
+			expect(data.daily[30].d).to.equal('2026-12-40');
+		});
+
+		it('macht aus dem Einbaudatum der Anlage ein Datum und lässt ein ungültiges Datum leer', () => {
+			const { series, counters, latest } = sampleInput();
+			expect(h.buildEnergyData(series, counters, latest, 'auto', now).install).to.equal('2026-02-20');
+			latest.set('signals.SC.InstallationDate.Year', 2025);
+			expect(h.buildEnergyData(series, counters, latest, 'auto', now).install).to.equal('2025-02-20');
+			latest.set('signals.SC.InstallationDate.Month', 13);
+			expect(h.buildEnergyData(series, counters, latest, 'auto', now).install).to.equal(null);
+			latest.delete('signals.SC.InstallationDate.Month');
+			expect(h.buildEnergyData(series, counters, latest, 'auto', now).install).to.equal(null);
+		});
+
+		it('kommt ohne jede Angabe zurecht und liefert dann leere Werte', () => {
+			const data = h.buildEnergyData(new Map(), new Map(), new Map(), 'auto', now);
+			expect(data.install).to.equal(null);
+			expect(data.monthly).to.deep.equal([]);
+			expect(data.daily).to.deep.equal([]);
+			expect(data.periods.all.ch).to.deep.equal({ c: null, e: null, o: null, s: null, w: null });
+			expect(data.periods.lastMonth.dhw).to.deep.equal({ c: null, e: null, o: null, s: null, w: null });
+		});
+
+		it('übernimmt das Erscheinungsbild, alles Unbekannte gilt als automatisch', () => {
+			const args = /** @type {const} */ ([new Map(), new Map(), new Map()]);
+			expect(h.buildEnergyData(...args, 'dark', now).theme).to.equal('dark');
+			expect(h.buildEnergyData(...args, 'light', now).theme).to.equal('light');
+			expect(h.buildEnergyData(...args, 'violett', now).theme).to.equal('auto');
+		});
+
+		it('zeigt standardmäßig alle Teile der Seite und lässt ausgeschaltete weg', () => {
+			const args = /** @type {const} */ ([new Map(), new Map(), new Map(), 'auto', now]);
+			const all = { ring: true, gauges: true, starts: true, energy: true, monthly: true, daily: true };
+			expect(h.buildEnergyData(...args).show).to.deep.equal(all);
+			expect(h.buildEnergyData(...args, {}).show).to.deep.equal(all);
+			expect(h.buildEnergyData(...args, { monthly: false, daily: false, ring: undefined }).show).to.deep.equal({
+				...all,
+				monthly: false,
+				daily: false,
+			});
+		});
+
+		it('liefert bei gleichen Werten denselben Text', () => {
+			const { series, counters, latest } = sampleInput();
+			const first = JSON.stringify(h.buildEnergyData(series, counters, latest, 'auto', now));
+			const second = JSON.stringify(h.buildEnergyData(series, counters, latest, 'auto', now));
+			expect(first).to.equal(second);
+		});
+	});
+
+	describe('Datenpunkt calculated.energy', () => {
+		/**
+		 * Adapter that records what setValue receives.
+		 *
+		 * @param {boolean} enabled - Energy page switched on
+		 * @returns {{ adapter: any, written: { id: string, name: any, val: any }[] }} Adapter and the values written
+		 */
+		function createEnergyAdapter(enabled) {
+			const adapter = createAdapter();
+			/** @type {{ id: string, name: any, val: any }[]} */
+			const written = [];
+			adapter.energyEnabled = enabled;
+			adapter.setValue = async (/** @type {string} */ id, /** @type {any} */ name, /** @type {any} */ val) => {
+				written.push({ id, name, val });
+			};
+			return { adapter, written };
+		}
+
+		it('schreibt nichts, wenn die Energie-Seite ausgeschaltet ist', async () => {
+			const { adapter, written } = createEnergyAdapter(false);
+			await adapter.writeEnergy();
+			expect(written).to.deep.equal([]);
+		});
+
+		it('schreibt die Daten als JSON-Text mit Namen in allen Sprachen', async () => {
+			const { adapter, written } = createEnergyAdapter(true);
+			adapter.counters.set('heatSources.emon.chConsumption.outputProduced', 100);
+			adapter.latest.set('heatSources.hs1.numberOfStarts.ch', 7);
+			await adapter.writeEnergy();
+			expect(written.length).to.equal(1);
+			expect(written[0].id).to.equal('calculated.energy');
+			expect(Object.keys(written[0].name).sort()).to.deep.equal([...LANGUAGES].sort());
+			const data = JSON.parse(written[0].val);
+			expect(data.periods.all.ch.o).to.equal(100);
+			expect(data.periods.all.ch.s).to.equal(7);
+		});
+
+		it('merkt sich beim Schreiben nur die Werte für die Energie-Seite und nur im eingeschalteten Zustand', async () => {
+			const adapter = createAdapter();
+			adapter.setStateChangedAsync = async () => {};
+			adapter.knownStates.add('heatSources.hs1.numberOfStarts.ch');
+			adapter.knownStates.add('system.type');
+
+			adapter.energyEnabled = false;
+			await adapter.setValue('heatSources.hs1.numberOfStarts.ch', {}, 947, 'number', 'value');
+			expect(adapter.latest.size).to.equal(0);
+
+			adapter.energyEnabled = true;
+			await adapter.setValue('heatSources.hs1.numberOfStarts.ch', {}, 947, 'number', 'value');
+			await adapter.setValue('system.type', {}, 'x', 'string', 'text');
+			expect(adapter.latest.get('heatSources.hs1.numberOfStarts.ch')).to.equal(947);
+			expect(adapter.latest.has('system.type')).to.equal(false);
+		});
+
+		it('beantwortet den Befehl openEnergy mit der Adresse der Energie-Seite', async () => {
+			const adapter = createAdapter();
+			/** @type {any[]} */
+			const pages = [];
+			adapter.diagramLink = async (/** @type {string | undefined} */ page) => {
+				pages.push(page);
+				return { openUrl: 'x', window: 'y' };
+			};
+			/** @type {any[]} */
+			const answers = [];
+			adapter.sendTo = (/** @type {any[]} */ ...args) => answers.push(args);
+			await adapter.onMessage({ command: 'openEnergy', from: 'a', callback: 1 });
+			expect(pages.join(',')).to.equal('energie.html');
+			expect(answers.length).to.equal(1);
+		});
+	});
+
+	describe('Dateien', () => {
+		const page = fs.readFileSync(path.join(__dirname, 'www', 'energie.html'), 'utf8');
+
+		it('die Energie-Seite liegt im Ordner www und liest nur den Datenpunkt calculated.energy', () => {
+			expect(page).to.include("readState('calculated.energy')");
+			expect(page).to.not.include('calculated.schema');
+			expect(page).to.not.include('calculated.charts');
+		});
+
+		it('die Energie-Seite enthält keine Adresse und keinen Platzhalter für die Adresse', () => {
+			expect(page).to.not.match(/https?:\/\/(?!www\.w3\.org)/);
+		});
+
+		it('die Schema- und die Diagrammseite haben einen Knopf zur Energie-Seite', () => {
+			for (const file of ['index.html', 'charts.html']) {
+				const other = fs.readFileSync(path.join(__dirname, 'www', file), 'utf8');
+				expect(other, file).to.include('energie.html');
+			}
+		});
+
+		it('die Energie-Seite ist in den Voreinstellungen ausgeschaltet', () => {
+			expect(ioPackage.native.energyEnabled).to.equal(false);
+			for (const key of ['Ring', 'Gauges', 'Starts', 'Energy', 'Monthly', 'Daily']) {
+				expect(ioPackage.native[`energyShow${key}`], key).to.equal(true);
+			}
+		});
 	});
 });

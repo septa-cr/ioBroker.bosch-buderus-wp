@@ -77,6 +77,17 @@ const SCHEMA_VALUES = {
 /** All data points whose value is remembered for the plant diagram */
 const SCHEMA_IDS = new Set([SCHEMA_STATUS_ID, ...Object.values(SCHEMA_VALUES)]);
 
+/** Data points that are remembered for the energy page: starts, working time and the installation date of the system */
+const ENERGY_IDS = new Set([
+	'heatSources.hs1.numberOfStarts.ch',
+	'heatSources.hs1.numberOfStarts.dhw',
+	'heatSources.hs1.workingTime.ch',
+	'heatSources.hs1.workingTime.dhw',
+	'signals.SC.InstallationDate.Year',
+	'signals.SC.InstallationDate.Month',
+	'signals.SC.InstallationDate.Day',
+]);
+
 /** Operating state of the diagram per status of the refrigerant circuit (values of the manufacturer's API) */
 const MODE_BY_STATUS = {
 	heating: 'heating',
@@ -481,6 +492,110 @@ function buildSchemaData(latest, theme, animation) {
 	};
 }
 
+/** Short keys of the values on the energy page and the last part of the path of their history data */
+const ENERGY_METRICS = {
+	c: 'compressor',
+	e: 'eheater',
+	o: 'outputProduced',
+	s: 'numberOfStarts',
+	w: 'workingTime',
+};
+
+/**
+ * Rounds a value for the energy page.
+ *
+ * @param {unknown} value - Value
+ * @returns {number | null} Value with two decimals, or null if it is not a number
+ */
+function roundEnergy(value) {
+	return typeof value === 'number' && Number.isFinite(value) ? Math.round(value * 100) / 100 : null;
+}
+
+/**
+ * Data for the energy page: values since the start of the system (counters), for today, yesterday, this month and
+ * last month (history data) separately for heating (ch) and hot water (dhw), the COP per month and the starts per day.
+ * Values: c = compressor and e = electric heater (kWh electricity), o = heat produced (kWh), s = starts,
+ * w = working time (seconds). Missing values are null. The order of the keys is always the same, so that an unchanged
+ * state produces identical text.
+ *
+ * @param {Map<string, { daily: { date: string, value: number | null }[], monthly: { date: string, value: number | null }[] }>} series - History data per API path
+ * @param {Map<string, number>} counters - Energy counters per data point ID
+ * @param {Map<string, string | number | boolean | null>} latest - Latest values per data point ID
+ * @param {string} theme - Appearance of the page: auto, light or dark (anything else counts as auto)
+ * @param {Date} now - Current time
+ * @param {Record<string, unknown>} [show] - Parts of the page to show (ring, gauges, starts, energy, monthly, daily); everything that is not false is shown
+ * @returns {Record<string, any>} Data of the energy page
+ */
+function buildEnergyData(series, counters, latest, theme, now, show) {
+	const dates = periodDates(now);
+	/**
+	 * @param {string} side - ch, dhw or total
+	 * @param {string} metric - Last part of the history path
+	 * @param {'daily' | 'monthly'} rate - Kind of history data
+	 * @param {string} date - Day or month
+	 * @returns {number | null} Value
+	 */
+	const recorded = (side, metric, rate, date) =>
+		roundEnergy(seriesValue(series.get(`/recordings/heatSources/emon/${side}/${metric}`)?.[rate], date));
+
+	/** @type {Record<string, Record<string, Record<string, number | null>>>} */
+	const periods = { all: {}, today: {}, yesterday: {}, month: {}, lastMonth: {} };
+	for (const side of ['ch', 'dhw']) {
+		for (const name of Object.keys(periods)) {
+			periods[name][side] = {};
+		}
+		for (const [key, metric] of Object.entries(ENERGY_METRICS)) {
+			// Starts and working time come from the device, the energy from the counters
+			periods.all[side][key] = roundEnergy(
+				key === 's' || key === 'w'
+					? latest.get(`heatSources.hs1.${metric}.${side}`)
+					: counters.get(`heatSources.emon.${side}Consumption.${metric}`),
+			);
+			periods.today[side][key] = recorded(side, metric, 'daily', dates.today);
+			periods.yesterday[side][key] = recorded(side, metric, 'daily', dates.yesterday);
+			periods.month[side][key] = recorded(side, metric, 'monthly', dates.thisMonth);
+			periods.lastMonth[side][key] = recorded(side, metric, 'monthly', dates.lastMonth);
+		}
+	}
+
+	/** @type {string | null} */
+	let install = null;
+	const year = latest.get('signals.SC.InstallationDate.Year');
+	const month = latest.get('signals.SC.InstallationDate.Month');
+	const day = latest.get('signals.SC.InstallationDate.Day');
+	if (typeof year === 'number' && typeof month === 'number' && typeof day === 'number') {
+		const fullYear = year < 100 ? 2000 + year : year;
+		const date = new Date(Date.UTC(fullYear, month - 1, day));
+		if (date.getUTCFullYear() === fullYear && date.getUTCMonth() === month - 1 && date.getUTCDate() === day) {
+			install = date.toISOString().slice(0, 10);
+		}
+	}
+
+	const total = '/recordings/heatSources/emon/total';
+	const monthly = (series.get(`${total}/outputProduced`)?.monthly ?? []).slice(-12).map(entry => ({
+		m: entry.date,
+		o: roundEnergy(entry.value),
+		c: recorded('total', 'compressor', 'monthly', entry.date),
+		e: recorded('total', 'eheater', 'monthly', entry.date) ?? 0,
+	}));
+	const daily = (series.get(`${total}/numberOfStarts`)?.daily ?? [])
+		.slice(-31)
+		.filter(entry => typeof entry.value === 'number')
+		.map(entry => ({ d: entry.date, s: entry.value }));
+
+	return {
+		v: 1,
+		theme: theme === 'light' || theme === 'dark' ? theme : 'auto',
+		show: Object.fromEntries(
+			['ring', 'gauges', 'starts', 'energy', 'monthly', 'daily'].map(key => [key, show?.[key] !== false]),
+		),
+		install,
+		periods,
+		monthly,
+		daily,
+	};
+}
+
 /** Periods (minutes) that can be chosen for a chart, and the limits of the charts page */
 const CHART_PERIODS = [10, 60, 360, 720, 1440, 2880, 10080];
 const MAX_CHARTS = 4;
@@ -562,13 +677,13 @@ function completeChartRows(rows) {
 }
 
 /**
- * Builds the address of a page of this adapter (plant diagram or history charts) from the settings of a web adapter
+ * Builds the address of a page of this adapter (plant diagram, history charts or energy) from the settings of a web adapter
  * instance and the network interfaces of the host.
  *
  * @param {{ port?: number | string, secure?: boolean, bind?: string } | undefined} web - Settings of the web instance
  * @param {Record<string, any> | undefined} interfaces - Network interfaces of the host (as in os.networkInterfaces())
  * @param {number} instance - Number of this adapter instance
- * @param {string} [page] - 'index.html' (plant diagram, default) or 'charts.html' (history charts)
+ * @param {string} [page] - 'index.html' (plant diagram, default), 'charts.html' (history charts) or 'energie.html' (energy)
  * @returns {string | null} Address, or null if it cannot be determined
  */
 function buildDiagramUrl(web, interfaces, instance, page = 'index.html') {
@@ -606,7 +721,7 @@ function buildDiagramUrl(web, interfaces, instance, page = 'index.html') {
 	if (!host) {
 		return null;
 	}
-	return `${web?.secure === true ? 'https' : 'http'}://${host}:${port}/bosch-buderus-wp/${page === 'charts.html' ? 'charts.html' : 'index.html'}?instance=${instance}`;
+	return `${web?.secure === true ? 'https' : 'http'}://${host}:${port}/bosch-buderus-wp/${page === 'charts.html' || page === 'energie.html' ? page : 'index.html'}?instance=${instance}`;
 }
 
 /** Fields that only contain additional information about the API and are not measured values */
@@ -688,7 +803,12 @@ class BoschBuderusWp extends utils.Adapter {
 		this.schemaEnabled = false;
 		this.schemaTheme = 'auto';
 		this.schemaAnimation = true;
-		/** Latest values for the plant diagram per data point ID (only filled if the diagram is switched on) */
+		/** Is the energy page switched on in the settings? */
+		this.energyEnabled = false;
+		/** Parts of the energy page chosen in the settings (ring, gauges, starts, energy, monthly, daily) */
+		/** @type {Record<string, boolean>} */
+		this.energyShow = {};
+		/** Latest values for the plant diagram and the energy page per data point ID (only filled if one is switched on) */
 		/** @type {Map<string, string | number | boolean | null>} */
 		this.latest = new Map();
 		/** Is the diagnosis report switched on in the settings? */
@@ -855,7 +975,7 @@ class BoschBuderusWp extends utils.Adapter {
 			});
 			this.knownStates.add(id);
 		}
-		if (this.schemaEnabled && SCHEMA_IDS.has(id)) {
+		if ((this.schemaEnabled && SCHEMA_IDS.has(id)) || (this.energyEnabled && ENERGY_IDS.has(id))) {
 			this.latest.set(id, val);
 		}
 		// Only write when the value has changed (less load and fewer events for logging adapters)
@@ -1171,6 +1291,25 @@ class BoschBuderusWp extends utils.Adapter {
 			'calculated.schema',
 			names.calculated.schema,
 			JSON.stringify(buildSchemaData(this.latest, this.schemaTheme, this.schemaAnimation)),
+			'string',
+			'json',
+		);
+	}
+
+	/**
+	 * Writes the data for the energy page (data point calculated.energy) as one JSON text, so that the page needs only
+	 * one query. It is only written if the value has changed.
+	 */
+	async writeEnergy() {
+		if (!this.energyEnabled) {
+			return;
+		}
+		await this.setValue(
+			'calculated.energy',
+			names.calculated.energy,
+			JSON.stringify(
+				buildEnergyData(this.series, this.counters, this.latest, this.schemaTheme, new Date(), this.energyShow),
+			),
 			'string',
 			'json',
 		);
@@ -1629,10 +1768,10 @@ class BoschBuderusWp extends utils.Adapter {
 	}
 
 	/**
-	 * Finds the address of the plant diagram page or the history charts page (served by the first enabled web adapter
-	 * instance).
+	 * Finds the address of the plant diagram page, the history charts page or the energy page (served by the first
+	 * enabled web adapter instance).
 	 *
-	 * @param {string} [page] - 'index.html' (plant diagram, default) or 'charts.html' (history charts)
+	 * @param {string} [page] - 'index.html' (plant diagram, default), 'charts.html' (history charts) or 'energie.html' (energy)
 	 * @returns {Promise<{ openUrl: string, window: string } | { error: string }>} Address to open, or an error text
 	 */
 	async diagramLink(page = 'index.html') {
@@ -1661,7 +1800,12 @@ class BoschBuderusWp extends utils.Adapter {
 			}
 			return {
 				openUrl: url,
-				window: page === 'charts.html' ? 'bosch-buderus-wp-charts' : 'bosch-buderus-wp-diagram',
+				window:
+					page === 'charts.html'
+						? 'bosch-buderus-wp-charts'
+						: page === 'energie.html'
+							? 'bosch-buderus-wp-energy'
+							: 'bosch-buderus-wp-diagram',
 			};
 		} catch (error) {
 			this.log.debug(`Address of the plant diagram failed: ${error.message}`);
@@ -1685,6 +1829,8 @@ class BoschBuderusWp extends utils.Adapter {
 			response = await this.diagramLink();
 		} else if (obj.command === 'openCharts') {
 			response = await this.diagramLink('charts.html');
+		} else if (obj.command === 'openEnergy') {
+			response = await this.diagramLink('energie.html');
 		} else if (obj.command === 'rescan') {
 			this.rescanRequested = true;
 			response = { result: 'The search for resources will start with the next query cycle.' };
@@ -1737,6 +1883,11 @@ class BoschBuderusWp extends utils.Adapter {
 				await this.writeSchema();
 			} catch (error) {
 				this.log.debug(`Plant diagram data failed: ${error.message}`);
+			}
+			try {
+				await this.writeEnergy();
+			} catch (error) {
+				this.log.debug(`Energy page data failed: ${error.message}`);
 			}
 			await this.writeDiagnosis();
 			this.log.debug(`${ids.length + fixed.length + slow.length} values updated`);
@@ -1815,6 +1966,19 @@ class BoschBuderusWp extends utils.Adapter {
 		if (!this.schemaEnabled && (await this.getObjectAsync('calculated.schema'))) {
 			await this.delObjectAsync('calculated.schema');
 		}
+		// Energy page: the data point is only created if it is switched on in the settings, otherwise it is removed
+		this.energyEnabled = this.config.energyEnabled === true;
+		this.energyShow = {
+			ring: this.config.energyShowRing !== false,
+			gauges: this.config.energyShowGauges !== false,
+			starts: this.config.energyShowStarts !== false,
+			energy: this.config.energyShowEnergy !== false,
+			monthly: this.config.energyShowMonthly !== false,
+			daily: this.config.energyShowDaily !== false,
+		};
+		if (!this.energyEnabled && (await this.getObjectAsync('calculated.energy'))) {
+			await this.delObjectAsync('calculated.energy');
+		}
 		// History charts: settings for the page (only present if a history instance and data points are chosen)
 		await this.ensureChartRows();
 		await this.writeCharts();
@@ -1884,10 +2048,12 @@ if (require.main !== module) {
 			periodDates,
 			deriveMode,
 			buildSchemaData,
+			buildEnergyData,
 			buildDiagramUrl,
 			buildChartsData,
 			completeChartRows,
 			SCHEMA_VALUES,
+			ENERGY_IDS,
 			flatten,
 			allowedValues,
 		},

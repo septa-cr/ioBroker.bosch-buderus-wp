@@ -184,6 +184,13 @@
         "schemaEnabled": false,
         "schemaTheme": "auto",
         "schemaAnimation": true,
+        "energyEnabled": false,
+        "energyShowRing": true,
+        "energyShowGauges": true,
+        "energyShowStarts": true,
+        "energyShowEnergy": true,
+        "energyShowMonthly": true,
+        "energyShowDaily": true,
         "chartsHistory": "",
         "chartsList": [
             {

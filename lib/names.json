@@ -7111,6 +7111,19 @@
 			"uk": "Дані для схеми установки",
 			"zh-cn": "系统示意图数据"
 		},
+		"energy": {
+			"en": "Data for the energy page",
+			"de": "Daten für die Energie-Seite",
+			"ru": "Данные для страницы энергии",
+			"pt": "Dados para a página de energia",
+			"nl": "Gegevens voor de energiepagina",
+			"fr": "Données pour la page énergie",
+			"it": "Dati per la pagina energia",
+			"es": "Datos para la página de energía",
+			"pl": "Dane dla strony energii",
+			"uk": "Дані для сторінки енергії",
+			"zh-cn": "能源页面数据"
+		},
 		"charts": {
 			"en": "Data for the history charts",
 			"de": "Daten für die Verlaufsdiagramme",
